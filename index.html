@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Éditions DDe — La Librairie de Marc Page</title>
+  <meta name="theme-color" content="#0B1120" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+          colors: { dde: { bg: '#0B1120', card: '#131C31', border: '#1E293B', neon: '#38BDF8', amber: '#F59E0B' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    .neon-text { text-shadow: 0 0 18px rgba(56,189,248,.55), 0 0 40px rgba(56,189,248,.25); }
+    .logo-neon { mix-blend-mode: screen; filter: drop-shadow(0 0 8px rgba(56,189,248,.85)) contrast(1.2); }
+    .glass { background: rgba(19,28,49,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .book-shadow { box-shadow: 0 18px 38px -12px rgba(0,0,0,.75); }
+    /* Fond 9:16 ancré en haut, proportion conservée, fondu doux vers #0B1120 */
+    .continuous-bg-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: -10;
+      pointer-events: none;
+      background-color: #0B1120;
+      overflow: hidden;
+    }
+    .continuous-bg-img {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      height: auto;
+      min-height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      opacity: 0.42;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    }
+    .continuous-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(11,17,32,.30) 0%, rgba(11,17,32,.55) 45%, rgba(11,17,32,.92) 82%, #0B1120 100%);
+    }
+  </style>
+</head>
+<body class="bg-dde-bg text-slate-100 antialiased selection:bg-dde-neon/30 selection:text-white">
+
+  <div class="continuous-bg-wrap">
+    <img id="continuousBgImg" src="" alt="" referrerpolicy="no-referrer" class="continuous-bg-img hidden" />
+    <div class="continuous-bg-overlay"></div>
+  </div>
+
+  <header class="sticky top-0 z-40 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div id="headerLogoWrap" class="w-11 h-11 rounded-xl bg-slate-950 border border-sky-500/30 flex items-center justify-center overflow-hidden">
+          <span class="font-serif font-bold text-sky-400 text-lg">D</span>
+        </div>
+        <div>
+          <span class="font-serif font-bold text-lg text-white leading-none block">Éditions DDe</span>
+          <span class="text-[11px] text-sky-400 font-medium tracking-wider uppercase">« ça va déplumer »</span>
+        </div>
+      </div>
+      <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#collections" class="hover:text-sky-400 transition">Catalogue</a>
+        <a href="#apropos" class="hover:text-sky-400 transition">À propos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12 lg:pt-20 lg:pb-16 grid lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <span class="inline-flex px-3 py-1.5 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold tracking-wide uppercase">
+          Rédaction • Édition • Diffusion
+        </span>
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white">
+          La Librairie de <span class="text-sky-400 neon-text">Marc Page</span>
+        </h1>
+        <p class="text-base sm:text-lg text-slate-200 max-w-xl leading-relaxed">
+          Romans de science-fiction, guides sur l'<strong class="text-white">IA</strong>, manuels pratiques et carnets ludiques — sélectionnés et gérés par Marc Page pour les Éditions DDe.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="#collections" class="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg">
+            Explorer le catalogue (<span id="publishedCountHero">0</span> disponibles)
+          </a>
+          <a href="#apropos" class="px-5 py-3.5 rounded-xl bg-slate-900/70 hover:bg-slate-800/80 border border-slate-700 text-slate-200 font-semibold text-sm transition">
+            Découvrir Marc Page & l’auteur
+          </a>
+        </div>
+      </div>
+      <div class="lg:col-span-5 flex justify-center lg:justify-end">
+        <div id="featuredBookCard" class="w-full max-w-sm rounded-3xl glass border border-slate-700/70 p-6 book-shadow"></div>
+      </div>
+    </section>
+
+    <section id="collections" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <h2 class="font-serif text-3xl font-bold text-white">Nos livres disponibles</h2>
+          <p class="text-slate-300 text-sm mt-1">Imprimés et livrés rapidement via Amazon.</p>
+        </div>
+        <div class="relative w-full md:w-72">
+          <input id="searchInput" type="text" placeholder="Rechercher un titre, thème..." oninput="renderCatalog()"
+                 class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+      <div id="categoryFilters" class="flex flex-wrap gap-2 mb-8"></div>
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      <div id="emptyState" class="hidden text-center py-16 rounded-2xl border border-dashed border-slate-700 bg-slate-900/40">
+        <p class="text-slate-300 font-semibold">Aucun livre ne correspond à cette recherche.</p>
+      </div>
+    </section>
+
+    <section id="apropos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="rounded-3xl glass border border-slate-800 p-8 sm:p-10 grid md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-5 space-y-3 border-b md:border-b-0 md:border-r border-slate-800 pb-6 md:pb-0 md:pr-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Gérance & Librairie</span>
+          <h3 id="aboutShopTitle" class="font-serif text-2xl sm:text-3xl font-bold text-white">La Librairie de Marc Page</h3>
+          <p id="aboutShopIntro" class="text-slate-300 text-sm leading-relaxed"></p>
+        </div>
+        <div class="md:col-span-7 space-y-4">
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-400">L’auteur</span>
+          <h3 id="aboutAuthorTitle" class="font-serif text-2xl sm:text-3xl font-bold text-white">À propos de l’auteur — David Delplace</h3>
+          <div id="aboutAuthorBio" class="text-slate-300 text-sm leading-relaxed space-y-3 whitespace-pre-line"></div>
+          <div id="aboutAuthorTags" class="flex flex-wrap gap-2 pt-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-400">
+    © <span id="yearNow"></span> Éditions DDe — « ça va déplumer » • La Librairie de Marc Page
+  </footer>
+
+  <div id="bookModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl rounded-3xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl">
+      <button onclick="closeBookModal()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
+      <div id="bookModalContent" class="p-6 sm:p-8 grid sm:grid-cols-12 gap-6 items-center"></div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_s1lKzCNRU7QRT-QnbtchqFWD0KaTkHZ2QT5F6uynQS9fDQ6R-OSxvuwziX_K4HPu1g/exec';
+    const FORMAT_LABELS = { broche: 'Broché', relie: 'Relié', kindle: 'Kindle' };
+    let books = [];
+    let settings = {};
+    let activeCategory = 'Tous';
+
+    document.getElementById('yearNow').textContent = new Date().getFullYear();
+
+    function formatDriveUrl(url) {
+      if (!url) return '';
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1600`;
+      return url;
+    }
+
+    function formatPriceFR(raw) {
+      const cleaned = String(raw || '').trim().replace(/\s*€\s*$/i, '').replace(',', '.');
+      const num = parseFloat(cleaned);
+      return Number.isNaN(num) ? '' : `${num.toFixed(2).replace('.', ',')}€`;
+    }
+
+    function getActiveFormats(b) {
+      const f = b.formats || {};
+      return ['broche', 'relie', 'kindle']
+        .filter(k => f[k] && f[k].enabled)
+        .map(k => ({ key: k, label: FORMAT_LABELS[k], price: formatPriceFR(f[k].price || '') }));
+    }
+
+    function getCatalogPriceLabel(b) {
+      const active = getActiveFormats(b).filter(f => f.price);
+      if (!active.length) return '';
+      if (active.length === 1) return active[0].price;
+      const sorted = [...active].sort((a, c) => parseFloat(a.price.replace(',', '.')) - parseFloat(c.price.replace(',', '.')));
+      return `Dès ${sorted[0].price}`;
+    }
+
+    function applySettings() {
+      if (settings.logoUrl) {
+        document.getElementById('headerLogoWrap').innerHTML =
+          `<img src="${formatDriveUrl(settings.logoUrl)}" alt="Logo DDe" referrerpolicy="no-referrer" class="w-full h-full object-contain logo-neon p-0.5" />`;
+      }
+      if (settings.heroUrl) {
+        const bg = document.getElementById('continuousBgImg');
+        bg.src = formatDriveUrl(settings.heroUrl);
+        bg.classList.remove('hidden');
+      }
+      document.getElementById('aboutShopTitle').textContent = settings.shopTitle || 'La Librairie de Marc Page';
+      document.getElementById('aboutShopIntro').textContent = settings.shopIntro || '';
+      document.getElementById('aboutAuthorTitle').textContent = settings.authorTitle || 'À propos de l’auteur — David Delplace';
+      document.getElementById('aboutAuthorBio').textContent = settings.authorBio || '';
+      const tags = String(settings.authorTags || '').split('•').map(t => t.trim()).filter(Boolean);
+      document.getElementById('aboutAuthorTags').innerHTML = tags.map(t =>
+        `<span class="px-2.5 py-1 rounded-full bg-slate-900/80 border border-slate-700 text-[11px] font-medium text-sky-300">${t}</span>`
+      ).join('');
+    }
+
+    function renderFeatured() {
+      const b = books.find(x => x.num === '1_002') || books[0];
+      if (!b) return;
+      const img = formatDriveUrl(b.coverUrl);
+      document.getElementById('featuredBookCard').innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">★ Sélection du libraire</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Disponible</span>
+        </div>
+        <div onclick="openBookModal('${b.id}')" class="cursor-pointer aspect-[3/4] rounded-2xl overflow-hidden border border-white/15 bg-slate-900">
+          ${img ? `<img src="${img}" alt="${b.title}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center p-4 text-center font-serif text-xl">${b.title}</div>`}
+        </div>
+        <button onclick="openBookModal('${b.id}')" class="mt-4 w-full py-3 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-slate-200 transition">Voir la fiche du livre</button>`;
+    }
+
+    function renderCatalog() {
+      document.getElementById('publishedCountHero').textContent = books.length;
+      const cats = ['Tous', ...new Set(books.map(b => b.category).filter(Boolean))];
+      if (!cats.includes(activeCategory)) activeCategory = 'Tous';
+      document.getElementById('categoryFilters').innerHTML = cats.map(c =>
+        `<button onclick="activeCategory='${c.replace(/'/g, "\\'")}'; renderCatalog()" class="px-4 py-2 rounded-full text-xs font-semibold border transition ${
+          activeCategory === c ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900/90 text-slate-300 border-slate-700 hover:border-slate-500'
+        }">${c}</button>`
+      ).join('');
+
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filtered = books.filter(b =>
+        (activeCategory === 'Tous' || b.category === activeCategory) &&
+        (b.title.toLowerCase().includes(q) || b.category.toLowerCase().includes(q))
+      );
+      const grid = document.getElementById('catalogGrid');
+      const empty = document.getElementById('emptyState');
+      if (!filtered.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(b => {
+        const img = formatDriveUrl(b.coverUrl);
+        const formats = getActiveFormats(b);
+        return `
+          <article class="group rounded-2xl bg-dde-card/95 border border-dde-border hover:border-sky-500/50 transition overflow-hidden flex flex-col book-shadow">
+            <div onclick="openBookModal('${b.id}')" class="cursor-pointer aspect-[3/4] relative overflow-hidden bg-slate-950">
+              ${img ? `<img src="${img}" alt="${b.title}" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />` : `<div class="w-full h-full bg-gradient-to-br ${b.color} p-6 flex items-center justify-center text-center font-serif text-xl">${b.title}</div>`}
+            </div>
+            <div class="p-4 flex flex-col flex-1">
+              <span class="text-[11px] font-semibold text-sky-400 uppercase tracking-wider">${b.category}</span>
+              <h3 class="font-bold text-white text-sm mt-1 line-clamp-2">${b.title}</h3>
+              ${formats.length ? `<div class="flex flex-wrap gap-1 mt-2">${formats.map(f => `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">${f.label}</span>`).join('')}</div>` : ''}
+              <div class="mt-auto pt-4 flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-amber-400">${getCatalogPriceLabel(b)}</span>
+                <a href="${b.amazonUrl}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Amazon →</a>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function openBookModal(id, side = 'front') {
+      const b = books.find(x => x.id === id); if (!b) return;
+      const front = formatDriveUrl(b.coverUrl), back = formatDriveUrl(b.backCoverUrl);
+      const src = (side === 'back' && back) ? back : front;
+      const formats = getActiveFormats(b);
+      document.getElementById('bookModalContent').innerHTML = `
+        <div class="sm:col-span-5 space-y-2">
+          <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-slate-700 bg-slate-950">
+            ${src ? `<img src="${src}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center p-4 font-serif text-xl">${b.title}</div>`}
+          </div>
+          ${back ? `<button onclick="openBookModal('${b.id}', '${side === 'back' ? 'front' : 'back'}')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-semibold text-sky-300">${side === 'back' ? '↺ 1re de couverture' : '↻ 4e de couverture'}</button>` : ''}
+        </div>
+        <div class="sm:col-span-7 space-y-4">
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-400">${b.category}</span>
+          <h3 class="font-serif text-2xl font-bold text-white">${b.title}</h3>
+          <p class="text-sm text-slate-300">${b.subtitle || ''}</p>
+          <div class="space-y-1.5">${formats.map(f => `<div class="flex justify-between text-xs bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-1.5"><span class="text-slate-200">${f.label}</span><span class="font-bold text-amber-400">${f.price || '—'}</span></div>`).join('')}</div>
+          <a href="${b.amazonUrl}" target="_blank" rel="noopener" class="inline-flex justify-center w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Commander sur Amazon →</a>
+        </div>`;
+      document.getElementById('bookModal').classList.remove('hidden');
+    }
+    function closeBookModal() { document.getElementById('bookModal').classList.add('hidden'); }
+
+    fetch(`${APPS_SCRIPT_URL}?api=catalog`)
+      .then(r => r.json())
+      .then(data => {
+        books = data.books || [];
+        settings = data.settings || {};
+        applySettings();
+        renderFeatured();
+        renderCatalog();
+      })
+      .catch(err => console.error('Erreur chargement catalogue:', err));
+  </script>
+</body>
+</html>
