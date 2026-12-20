@@ -24,27 +24,104 @@
     .logo-neon { mix-blend-mode: screen; filter: drop-shadow(0 0 8px rgba(56,189,248,.85)) contrast(1.2); }
     .glass { background: rgba(19,28,49,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
     .book-shadow { box-shadow: 0 18px 38px -12px rgba(0,0,0,.75); }
-    /* Effet 3D du livre à la une */
-    .book-stage { perspective: 1400px; }
-    .book-3d { position: relative; transform-style: preserve-3d; transform: rotateY(-16deg) rotateX(3deg); transition: transform .5s cubic-bezier(.22,1,.36,1); }
-    .book-3d:hover { transform: rotateY(-9deg) rotateX(1.5deg) translateY(-4px); }
-    .book-3d.is-back { transform: rotateY(14deg) rotateX(2deg); }
-    .book-pages-edge {
-      position: absolute; top: 6px; bottom: 6px; right: -14px; width: 16px; border-radius: 0 6px 6px 0;
-      background: repeating-linear-gradient(to bottom, #e2e8f0 0px, #cbd5e1 2px, #f8fafc 4px);
-      box-shadow: inset -3px 0 6px rgba(15,23,42,.45), 8px 12px 24px rgba(0,0,0,.65);
-      transform: skewY(-10deg); pointer-events: none;
+
+    /* Objet livre 3D cohérent 1re / 4e */
+    .book-scene {
+      perspective: 1500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 18px 22px;
     }
-    .book-spine-crease {
-      position: absolute; inset: 0 auto 0 0; width: 18px;
-      background: linear-gradient(90deg, rgba(0,0,0,.55) 0%, rgba(255,255,255,.18) 38%, rgba(0,0,0,.25) 100%);
-      pointer-events: none; z-index: 10;
+    .book-pivot {
+      position: relative;
+      width: 224px;
+      aspect-ratio: 3 / 4;
+      transform-style: preserve-3d;
+      transform: rotateY(-12deg) rotateX(2deg);
+      transition: transform .65s cubic-bezier(.22,1,.36,1);
     }
-    .book-floor-shadow {
-      position: absolute; left: 10%; right: -6%; bottom: -18px; height: 26px;
-      background: radial-gradient(ellipse at center, rgba(0,0,0,.85) 0%, rgba(0,0,0,0) 72%);
-      filter: blur(8px); pointer-events: none;
+    .book-pivot:hover {
+      transform: rotateY(-6deg) rotateX(1deg) translateY(-3px);
     }
+    .book-pivot.is-back {
+      transform: rotateY(192deg) rotateX(2deg);
+    }
+    .book-pivot.is-back:hover {
+      transform: rotateY(186deg) rotateX(1deg) translateY(-3px);
+    }
+    .book-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 4px 12px 12px 4px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.16);
+      background: #0f172a;
+      box-shadow: 0 22px 40px -10px rgba(0,0,0,.75);
+    }
+    .book-face-back {
+      transform: rotateY(180deg);
+      border-radius: 12px 4px 4px 12px;
+    }
+    /* Charnière côté dos (gauche sur 1re, droite sur 4e) */
+    .book-face-front::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 14px;
+      background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(255,255,255,.14) 45%, rgba(0,0,0,.18));
+      z-index: 5;
+      pointer-events: none;
+    }
+    .book-face-back::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 14px;
+      background: linear-gradient(270deg, rgba(0,0,0,.55), rgba(255,255,255,.14) 45%, rgba(0,0,0,.18));
+      z-index: 5;
+      pointer-events: none;
+    }
+    /* Tranche de pages alignée sur le bord opposé au dos */
+    .book-pages {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: 14px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #f8fafc 0px,
+        #e2e8f0 2px,
+        #cbd5e1 3px
+      );
+      pointer-events: none;
+    }
+    .book-pivot:not(.is-back) .book-pages {
+      right: -13px;
+      transform: rotateY(90deg);
+      transform-origin: left center;
+      border-radius: 0 3px 3px 0;
+      box-shadow: inset -2px 0 5px rgba(15,23,42,.35);
+    }
+    .book-pivot.is-back .book-pages {
+      left: -13px;
+      transform: rotateY(-90deg);
+      transform-origin: right center;
+      border-radius: 3px 0 0 3px;
+      box-shadow: inset 2px 0 5px rgba(15,23,42,.35);
+    }
+    .book-shadow-ground {
+      width: 200px;
+      height: 18px;
+      margin-top: 12px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 72%);
+      filter: blur(6px);
+      pointer-events: none;
+    }
+
     /* Fond 9:16 continu */
     .continuous-bg-wrap {
       position: fixed;
@@ -270,12 +347,12 @@
       if (!b) return;
       const frontSrc = formatDriveUrl(b.coverUrl);
       const backSrc = formatDriveUrl(b.backCoverUrl);
-      const activeSrc = (featuredSide === 'back' && backSrc) ? backSrc : frontSrc;
       const hasBack = Boolean(backSrc);
+      const safeTitle = b.title.replace(/'/g, "\\'");
 
-      const coverHtml = activeSrc
-        ? `<img src="${activeSrc}" alt="${b.title}" referrerpolicy="no-referrer"
-                onclick="openLightbox('${activeSrc}', '${b.title.replace(/'/g, "\\'")} — ${featuredSide === 'back' ? '4e' : '1re'} de couverture')"
+      const frontHtml = frontSrc
+        ? `<img src="${frontSrc}" alt="${b.title}" referrerpolicy="no-referrer"
+                onclick="openLightbox('${frontSrc}', '${safeTitle} — 1re de couverture')"
                 class="w-full h-full object-cover cursor-zoom-in" />`
         : `<div class="w-full h-full bg-gradient-to-br ${b.color || 'from-sky-700 to-slate-900'} p-6 flex flex-col justify-between text-center">
              <span class="text-[10px] tracking-[0.2em] text-amber-300 uppercase font-semibold">${b.category}</span>
@@ -283,25 +360,29 @@
              <span class="text-[11px] font-bold text-sky-300">Éditions DDe</span>
            </div>`;
 
+      const backHtml = backSrc
+        ? `<img src="${backSrc}" alt="${b.title} — 4e de couverture" referrerpolicy="no-referrer"
+                onclick="openLightbox('${backSrc}', '${safeTitle} — 4e de couverture')"
+                class="w-full h-full object-cover cursor-zoom-in" />`
+        : `<div class="w-full h-full bg-slate-900 p-6 flex items-center justify-center text-center text-xs text-slate-400">4e de couverture non renseignée</div>`;
+
       document.getElementById('featuredBookCard').innerHTML = `
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center justify-between mb-3">
           <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">★ Sélection du libraire</span>
           <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Disponible</span>
         </div>
-        <div class="book-stage py-3 flex justify-center">
-          <div class="relative w-56 sm:w-60 aspect-[3/4]">
-            <div class="book-floor-shadow"></div>
-            <div class="book-3d ${featuredSide === 'back' ? 'is-back' : ''} w-full h-full rounded-r-xl rounded-l-sm overflow-visible relative">
-              <div class="book-spine-crease rounded-l-sm"></div>
-              <div class="book-pages-edge"></div>
-              <div class="w-full h-full rounded-r-xl rounded-l-sm overflow-hidden border border-white/15 bg-slate-900 relative z-0">${coverHtml}</div>
-            </div>
+        <div class="book-scene">
+          <div id="featuredBookPivot" class="book-pivot ${featuredSide === 'back' && hasBack ? 'is-back' : ''}">
+            <div class="book-pages"></div>
+            <div class="book-face book-face-front">${frontHtml}</div>
+            <div class="book-face book-face-back">${backHtml}</div>
           </div>
+          <div class="book-shadow-ground"></div>
         </div>
-        <div class="mt-3 flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2">
-          <span class="text-[11px] text-slate-300 font-medium">${featuredSide === 'back' && hasBack ? '4e de couverture' : '1re de couverture'} <span class="text-slate-500">• Clic = Zoom</span></span>
-          <button onclick="flipFeaturedBook()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${hasBack ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}" ${hasBack ? '' : 'disabled'}>
-            ${featuredSide === 'back' ? '↺ 1re' : '↻ 4e'}
+        <div class="mt-1 flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2">
+          <span id="featuredSideLabel" class="text-[11px] text-slate-300 font-medium">${featuredSide === 'back' && hasBack ? '4e de couverture' : '1re de couverture'} <span class="text-slate-500">• Clic = Zoom</span></span>
+          <button id="featuredFlipBtn" onclick="flipFeaturedBook()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${hasBack ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40 hover:bg-sky-500/30' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}" ${hasBack ? '' : 'disabled'}>
+            ${featuredSide === 'back' && hasBack ? '↺ 1re' : '↻ 4e'}
           </button>
         </div>
         <div class="mt-3">${renderFormatsListHtml(b)}</div>
@@ -312,7 +393,12 @@
       const b = getFeaturedBook();
       if (!b || !b.backCoverUrl) return;
       featuredSide = featuredSide === 'front' ? 'back' : 'front';
-      renderFeatured();
+      const pivot = document.getElementById('featuredBookPivot');
+      const label = document.getElementById('featuredSideLabel');
+      const btn = document.getElementById('featuredFlipBtn');
+      if (pivot) pivot.classList.toggle('is-back', featuredSide === 'back');
+      if (label) label.innerHTML = `${featuredSide === 'back' ? '4e de couverture' : '1re de couverture'} <span class="text-slate-500">• Clic = Zoom</span>`;
+      if (btn) btn.textContent = featuredSide === 'back' ? '↺ 1re' : '↻ 4e';
     }
 
     function renderCatalog() {
