@@ -209,7 +209,8 @@
     }
 
     function renderFeatured() {
-      const b = books.find(x => x.num === '1_002') || books[0];
+      const featuredNum = String(settings.featuredNum || '').trim();
+      const b = (featuredNum && books.find(x => x.num === featuredNum)) || books.find(x => x.num === '1_002') || books[0];
       if (!b) return;
       const img = formatDriveUrl(b.coverUrl);
       document.getElementById('featuredBookCard').innerHTML = `
