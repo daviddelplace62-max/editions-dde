@@ -24,6 +24,28 @@
     .logo-neon { mix-blend-mode: screen; filter: drop-shadow(0 0 8px rgba(56,189,248,.85)) contrast(1.2); }
     .glass { background: rgba(19,28,49,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
     .book-shadow { box-shadow: 0 18px 38px -12px rgba(0,0,0,.75); }
+    /* Effet 3D du livre à la une */
+    .book-stage { perspective: 1400px; }
+    .book-3d { position: relative; transform-style: preserve-3d; transform: rotateY(-16deg) rotateX(3deg); transition: transform .5s cubic-bezier(.22,1,.36,1); }
+    .book-3d:hover { transform: rotateY(-9deg) rotateX(1.5deg) translateY(-4px); }
+    .book-3d.is-back { transform: rotateY(14deg) rotateX(2deg); }
+    .book-pages-edge {
+      position: absolute; top: 6px; bottom: 6px; right: -14px; width: 16px; border-radius: 0 6px 6px 0;
+      background: repeating-linear-gradient(to bottom, #e2e8f0 0px, #cbd5e1 2px, #f8fafc 4px);
+      box-shadow: inset -3px 0 6px rgba(15,23,42,.45), 8px 12px 24px rgba(0,0,0,.65);
+      transform: skewY(-10deg); pointer-events: none;
+    }
+    .book-spine-crease {
+      position: absolute; inset: 0 auto 0 0; width: 18px;
+      background: linear-gradient(90deg, rgba(0,0,0,.55) 0%, rgba(255,255,255,.18) 38%, rgba(0,0,0,.25) 100%);
+      pointer-events: none; z-index: 10;
+    }
+    .book-floor-shadow {
+      position: absolute; left: 10%; right: -6%; bottom: -18px; height: 26px;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,.85) 0%, rgba(0,0,0,0) 72%);
+      filter: blur(8px); pointer-events: none;
+    }
+    /* Fond 9:16 continu */
     .continuous-bg-wrap {
       position: fixed;
       inset: 0;
@@ -151,12 +173,32 @@
     </div>
   </div>
 
+  <div id="lightboxModal" class="hidden fixed inset-0 z-[60] bg-black/95 backdrop-blur-md flex flex-col">
+    <div class="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-800">
+      <div class="text-xs sm:text-sm font-semibold text-white truncate" id="lightboxTitle">Aperçu couverture</div>
+      <div class="flex items-center gap-2">
+        <button onclick="zoomLightbox(-0.35)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold">−</button>
+        <span id="lightboxZoomLabel" class="text-xs text-slate-300 w-12 text-center">100%</span>
+        <button onclick="zoomLightbox(0.35)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold">+</button>
+        <button onclick="resetLightboxZoom()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Reset</button>
+        <button onclick="closeLightbox()" class="ml-2 w-9 h-9 rounded-full bg-slate-800 hover:bg-rose-600 text-white flex items-center justify-center">✕</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-hidden flex items-center justify-center p-4 cursor-grab active:cursor-grabbing select-none"
+         onwheel="handleLightboxWheel(event)" onmousedown="startPan(event)" onmousemove="movePan(event)" onmouseup="endPan()" onmouseleave="endPan()">
+      <img id="lightboxImg" src="" alt="" referrerpolicy="no-referrer" ondblclick="toggleDoubleClickZoom()"
+           class="max-h-[85vh] max-w-[92vw] object-contain rounded-xl shadow-2xl transition-transform duration-150" />
+    </div>
+  </div>
+
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_s1lKzCNRU7QRT-QnbtchqFWD0KaTkHZ2QT5F6uynQS9fDQ6R-OSxvuwziX_K4HPu1g/exec';
     const FORMAT_LABELS = { broche: 'Broché', relie: 'Relié', kindle: 'Kindle' };
     let books = [];
     let settings = {};
     let activeCategory = 'Tous';
+    let featuredSide = 'front';
+    let lbScale = 1, lbX = 0, lbY = 0, isPanning = false, panStartX = 0, panStartY = 0;
 
     document.getElementById('yearNow').textContent = new Date().getFullYear();
 
@@ -188,6 +230,21 @@
       return `Dès ${sorted[0].price}`;
     }
 
+    function renderFormatsListHtml(b) {
+      const active = getActiveFormats(b);
+      if (!active.length) return '';
+      return `<div class="space-y-1.5">${active.map(f => `
+        <div class="flex items-center justify-between text-xs bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-1.5">
+          <span class="font-semibold text-slate-200">${f.label}</span>
+          <span class="font-bold text-amber-400">${f.price || '—'}</span>
+        </div>`).join('')}</div>`;
+    }
+
+    function getFeaturedBook() {
+      const featuredNum = String(settings.featuredNum || '').trim();
+      return (featuredNum && books.find(x => x.num === featuredNum)) || books.find(x => x.num === '1_002') || books[0];
+    }
+
     function applySettings() {
       if (settings.logoUrl) {
         document.getElementById('headerLogoWrap').innerHTML =
@@ -209,19 +266,53 @@
     }
 
     function renderFeatured() {
-      const featuredNum = String(settings.featuredNum || '').trim();
-      const b = (featuredNum && books.find(x => x.num === featuredNum)) || books.find(x => x.num === '1_002') || books[0];
+      const b = getFeaturedBook();
       if (!b) return;
-      const img = formatDriveUrl(b.coverUrl);
+      const frontSrc = formatDriveUrl(b.coverUrl);
+      const backSrc = formatDriveUrl(b.backCoverUrl);
+      const activeSrc = (featuredSide === 'back' && backSrc) ? backSrc : frontSrc;
+      const hasBack = Boolean(backSrc);
+
+      const coverHtml = activeSrc
+        ? `<img src="${activeSrc}" alt="${b.title}" referrerpolicy="no-referrer"
+                onclick="openLightbox('${activeSrc}', '${b.title.replace(/'/g, "\\'")} — ${featuredSide === 'back' ? '4e' : '1re'} de couverture')"
+                class="w-full h-full object-cover cursor-zoom-in" />`
+        : `<div class="w-full h-full bg-gradient-to-br ${b.color || 'from-sky-700 to-slate-900'} p-6 flex flex-col justify-between text-center">
+             <span class="text-[10px] tracking-[0.2em] text-amber-300 uppercase font-semibold">${b.category}</span>
+             <h3 class="font-serif text-2xl font-bold text-white leading-tight">${b.title}</h3>
+             <span class="text-[11px] font-bold text-sky-300">Éditions DDe</span>
+           </div>`;
+
       document.getElementById('featuredBookCard').innerHTML = `
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center justify-between mb-4">
           <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">★ Sélection du libraire</span>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Disponible</span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Disponible</span>
         </div>
-        <div onclick="openBookModal('${b.id}')" class="cursor-pointer aspect-[3/4] rounded-2xl overflow-hidden border border-white/15 bg-slate-900">
-          ${img ? `<img src="${img}" alt="${b.title}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center p-4 text-center font-serif text-xl">${b.title}</div>`}
+        <div class="book-stage py-3 flex justify-center">
+          <div class="relative w-56 sm:w-60 aspect-[3/4]">
+            <div class="book-floor-shadow"></div>
+            <div class="book-3d ${featuredSide === 'back' ? 'is-back' : ''} w-full h-full rounded-r-xl rounded-l-sm overflow-visible relative">
+              <div class="book-spine-crease rounded-l-sm"></div>
+              <div class="book-pages-edge"></div>
+              <div class="w-full h-full rounded-r-xl rounded-l-sm overflow-hidden border border-white/15 bg-slate-900 relative z-0">${coverHtml}</div>
+            </div>
+          </div>
         </div>
-        <button onclick="openBookModal('${b.id}')" class="mt-4 w-full py-3 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-slate-200 transition">Voir la fiche du livre</button>`;
+        <div class="mt-3 flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2">
+          <span class="text-[11px] text-slate-300 font-medium">${featuredSide === 'back' && hasBack ? '4e de couverture' : '1re de couverture'} <span class="text-slate-500">• Clic = Zoom</span></span>
+          <button onclick="flipFeaturedBook()" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${hasBack ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}" ${hasBack ? '' : 'disabled'}>
+            ${featuredSide === 'back' ? '↺ 1re' : '↻ 4e'}
+          </button>
+        </div>
+        <div class="mt-3">${renderFormatsListHtml(b)}</div>
+        <button onclick="openBookModal('${b.id}')" class="mt-3 w-full py-3 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-slate-200 transition">Voir la fiche du livre</button>`;
+    }
+
+    function flipFeaturedBook() {
+      const b = getFeaturedBook();
+      if (!b || !b.backCoverUrl) return;
+      featuredSide = featuredSide === 'front' ? 'back' : 'front';
+      renderFeatured();
     }
 
     function renderCatalog() {
@@ -269,11 +360,10 @@
       const b = books.find(x => x.id === id); if (!b) return;
       const front = formatDriveUrl(b.coverUrl), back = formatDriveUrl(b.backCoverUrl);
       const src = (side === 'back' && back) ? back : front;
-      const formats = getActiveFormats(b);
       document.getElementById('bookModalContent').innerHTML = `
         <div class="sm:col-span-5 space-y-2">
           <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-slate-700 bg-slate-950">
-            ${src ? `<img src="${src}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center p-4 font-serif text-xl">${b.title}</div>`}
+            ${src ? `<img src="${src}" referrerpolicy="no-referrer" onclick="openLightbox('${src}', '${b.title.replace(/'/g, "\\'")}')" class="w-full h-full object-cover cursor-zoom-in" />` : `<div class="w-full h-full flex items-center justify-center p-4 font-serif text-xl">${b.title}</div>`}
           </div>
           ${back ? `<button onclick="openBookModal('${b.id}', '${side === 'back' ? 'front' : 'back'}')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-semibold text-sky-300">${side === 'back' ? '↺ 1re de couverture' : '↻ 4e de couverture'}</button>` : ''}
         </div>
@@ -281,18 +371,39 @@
           <span class="text-xs font-bold uppercase tracking-widest text-sky-400">${b.category}</span>
           <h3 class="font-serif text-2xl font-bold text-white">${b.title}</h3>
           <p class="text-sm text-slate-300">${b.subtitle || ''}</p>
-          <div class="space-y-1.5">${formats.map(f => `<div class="flex justify-between text-xs bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-1.5"><span class="text-slate-200">${f.label}</span><span class="font-bold text-amber-400">${f.price || '—'}</span></div>`).join('')}</div>
+          ${renderFormatsListHtml(b)}
           <a href="${b.amazonUrl}" target="_blank" rel="noopener" class="inline-flex justify-center w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Commander sur Amazon →</a>
         </div>`;
       document.getElementById('bookModal').classList.remove('hidden');
     }
     function closeBookModal() { document.getElementById('bookModal').classList.add('hidden'); }
 
+    function openLightbox(src, title) {
+      if (!src) return;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxTitle').textContent = title || 'Aperçu';
+      resetLightboxZoom();
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+    function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); }
+    function applyLightboxTransform() {
+      document.getElementById('lightboxImg').style.transform = `translate(${lbX}px, ${lbY}px) scale(${lbScale})`;
+      document.getElementById('lightboxZoomLabel').textContent = `${Math.round(lbScale * 100)}%`;
+    }
+    function zoomLightbox(d) { lbScale = Math.min(4, Math.max(1, +(lbScale + d).toFixed(2))); if (lbScale === 1) { lbX = 0; lbY = 0; } applyLightboxTransform(); }
+    function resetLightboxZoom() { lbScale = 1; lbX = 0; lbY = 0; applyLightboxTransform(); }
+    function toggleDoubleClickZoom() { if (lbScale > 1) resetLightboxZoom(); else { lbScale = 2.2; applyLightboxTransform(); } }
+    function handleLightboxWheel(e) { e.preventDefault(); zoomLightbox(e.deltaY < 0 ? 0.25 : -0.25); }
+    function startPan(e) { if (lbScale <= 1) return; isPanning = true; panStartX = e.clientX - lbX; panStartY = e.clientY - lbY; }
+    function movePan(e) { if (!isPanning) return; lbX = e.clientX - panStartX; lbY = e.clientY - panStartY; applyLightboxTransform(); }
+    function endPan() { isPanning = false; }
+
     fetch(`${APPS_SCRIPT_URL}?api=catalog`)
       .then(r => r.json())
       .then(data => {
         books = data.books || [];
         settings = data.settings || {};
+        featuredSide = 'front';
         applySettings();
         renderFeatured();
         renderCatalog();
