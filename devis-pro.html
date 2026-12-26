@@ -299,7 +299,7 @@
         const fmt = (b.formats && b.formats[c.format]) || {};
         const qty = Math.max(1, parseNum(c.qty));
         const unitHT = (fmt.unitHT !== undefined ? parseNum(fmt.unitHT) : 0) || calcSalePrice(fmt.printPrice, fmt.margin || '30') || parseNum(fmt.price);
-        const kdpUnit = parseNum(fmt.printPrice);
+        const kdpUnit = (fmt.depositUnit !== undefined ? parseNum(fmt.depositUnit) : 0) || parseNum(fmt.printPrice);
         const publicPrice = parseNum(fmt.price);
         const lineHT = +(qty * unitHT).toFixed(2);
         const linePublic = +(qty * publicPrice).toFixed(2);
