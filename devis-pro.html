@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace Pro — Devis en ligne | Éditions DDe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+          colors: { dde: { bg: '#0B1120', card: '#131C31', border: '#1E293B', neon: '#38BDF8', amber: '#F59E0B' } }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-dde-bg text-slate-100 antialiased min-h-screen">
+
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">← Catalogue</a>
+        <div>
+          <span class="font-serif font-bold text-white text-base sm:text-lg leading-none block">Espace Professionnel — Devis instantané</span>
+          <span class="text-[11px] text-amber-400">Réservé aux librairies, boutiques & revendeurs (SIRET requis)</span>
+        </div>
+      </div>
+      <button onclick="openCheckoutModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow flex items-center gap-2">
+        <span>🧾 Mon Devis</span>
+        <span id="headerBadge" class="px-2 py-0.5 rounded-full bg-slate-950 text-amber-400 text-[11px]">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid lg:grid-cols-12 gap-8 items-start">
+
+    <!-- Catalogue Pro -->
+    <section class="lg:col-span-8 space-y-6">
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="font-serif text-2xl font-bold text-white">Sélectionnez vos ouvrages</h1>
+          <p class="text-xs text-slate-300 mt-1">Ajoutez les titres souhaités à votre calculateur pour estimer votre marge revendeur (Loi Lang) et recevoir votre devis + bon de commande par email.</p>
+        </div>
+        <input id="searchInput" type="text" placeholder="Rechercher un titre..." oninput="renderCatalog()"
+               class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+      </div>
+
+      <div id="catalogGrid" class="space-y-4">
+        <div class="text-center py-12 text-sm text-slate-400">Chargement du catalogue Éditions DDe...</div>
+      </div>
+    </section>
+
+    <!-- Calculateur de devis latéral -->
+    <aside class="lg:col-span-4 lg:sticky lg:top-24 rounded-2xl bg-slate-900/90 border border-slate-700 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="font-bold text-white text-base">🧾 Calculateur de Devis</h2>
+        <button onclick="clearCart()" class="text-[11px] text-rose-400 hover:underline">Vider</button>
+      </div>
+
+      <div id="cartItems" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+        <p class="text-xs text-slate-400 text-center py-6">Aucun livre ajouté pour le moment.</p>
+      </div>
+
+      <div class="border-t border-slate-800 pt-3 space-y-1.5 text-xs">
+        <div class="flex justify-between text-slate-300"><span>Sous-total HT :</span><strong id="sumHT">0,00 €</strong></div>
+        <div class="flex justify-between text-slate-300"><span id="sumVatLabel">TVA (5,5 %) :</span><strong id="sumVat">0,00 €</strong></div>
+        <div class="flex justify-between text-slate-300"><span>Frais de port (Amazon) :</span><strong id="sumShip">0,00 €</strong></div>
+        <div class="flex justify-between text-base font-bold text-amber-400 border-t border-slate-800 pt-2"><span>TOTAL TTC :</span><span id="sumTTC">0,00 €</span></div>
+        <div class="flex justify-between text-[11px] text-sky-300 pt-1"><span>Acompte KDP à la commande :</span><strong id="sumDeposit">0,00 €</strong></div>
+        <div class="flex justify-between text-[11px] text-slate-300"><span>Solde à 30 j après réception :</span><strong id="sumBalance">0,00 €</strong></div>
+        <div class="flex justify-between text-[11px] text-emerald-400"><span>Option comptant (-5 %) :</span><strong id="sumCash">0,00 €</strong></div>
+      </div>
+
+      <div id="marginBox" class="hidden rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3 text-xs text-emerald-200">
+        <div class="font-bold text-emerald-400 mb-0.5">Votre potentiel de revente (Loi Lang)</div>
+        <div>CA public TTC : <strong id="sumPublicCA">0,00 €</strong></div>
+        <div>Marge brute estimée : <strong id="sumMarginEur">+0,00 €</strong> (<span id="sumMarginPct">0%</span>)</div>
+      </div>
+
+      <button id="finalizeBtn" onclick="openCheckoutModal()" disabled
+              class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-bold text-sm transition cursor-pointer disabled:cursor-not-allowed">
+        Finaliser mon devis →
+      </button>
+    </aside>
+  </main>
+
+  <!-- MODALE DE VALIDATION PRO (SIRET + COORDONNÉES + CAPTCHA + CODE 6 CHIFFRES) -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Finalisation du Devis Professionnel</h2>
+          <p class="text-xs text-slate-400">Vérification SIRET obligatoire • Envoi immédiat du Devis & Bon de commande PDF</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div id="stepForm" class="space-y-4">
+        <!-- 1. Vérification SIRET -->
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-2">
+          <label class="text-xs font-bold text-sky-400 uppercase tracking-wider block">1. Identification de l'entreprise (SIRET / SIREN) *</label>
+          <div class="flex gap-2">
+            <input id="proSiret" type="text" placeholder="Ex: 123 456 789 00012" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+            <button type="button" onclick="verifySiret()" id="verifySiretBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0">Vérifier</button>
+          </div>
+          <div id="siretStatus" class="text-xs"></div>
+        </div>
+
+        <!-- 2. Coordonnées -->
+        <div class="grid sm:grid-cols-2 gap-3">
+          <label class="space-y-1 sm:col-span-2">
+            <span class="text-xs font-semibold text-slate-300">Nom de l'entreprise / Librairie *</span>
+            <input id="proCompany" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs font-semibold text-slate-300">Nom du contact *</span>
+            <input id="proContact" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs font-semibold text-slate-300">Téléphone</span>
+            <input id="proPhone" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+          </label>
+          <label class="space-y-1 sm:col-span-2">
+            <span class="text-xs font-semibold text-slate-300">Email professionnel (réception du code & du devis) *</span>
+            <input id="proEmail" type="email" placeholder="contact@votre-librairie.fr" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+          </label>
+          <label class="space-y-1 sm:col-span-2">
+            <span class="text-xs font-semibold text-slate-300">Adresse de livraison complète *</span>
+            <textarea id="proShipAddr" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
+          </label>
+          <div class="sm:col-span-2 flex items-center gap-2">
+            <input id="proBillSame" type="checkbox" checked onchange="document.getElementById('proBillWrap').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-emerald-500" />
+            <label for="proBillSame" class="text-xs text-slate-200 cursor-pointer">L'adresse de facturation est identique à l'adresse de livraison</label>
+          </div>
+          <label id="proBillWrap" class="hidden space-y-1 sm:col-span-2">
+            <span class="text-xs font-semibold text-slate-300">Adresse de facturation</span>
+            <textarea id="proBillAddr" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
+          </label>
+        </div>
+
+        <!-- 3. Captcha simple anti-robot -->
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs">
+            <span class="font-bold text-slate-200">Sécurité anti-robot :</span>
+            <span class="text-slate-300">combien font <strong id="captchaQuestion" class="text-amber-400"></strong> ?</span>
+          </div>
+          <input id="captchaAnswer" type="number" placeholder="Résultat" class="w-28 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white text-center" />
+        </div>
+
+        <div id="formError" class="hidden text-xs text-rose-400 font-semibold"></div>
+
+        <button type="button" id="sendOtpBtn" onclick="requestOtp()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
+          Recevoir mon code de vérification à 6 chiffres →
+        </button>
+      </div>
+
+      <!-- Étape 2 : Confirmation du code à 6 chiffres -->
+      <div id="stepOtp" class="hidden space-y-4">
+        <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/40 p-4 text-xs text-emerald-200">
+          Un code à <strong>6 chiffres</strong> vient d'être envoyé à <strong id="otpEmailDisplay"></strong>. Saisissez-le ci-dessous pour recevoir immédiatement votre Devis et votre Bon de commande PDF.
+        </div>
+        <div class="flex flex-col items-center gap-3">
+          <input id="otpInput" type="text" maxlength="6" placeholder="000000" class="w-48 px-4 py-3 rounded-xl bg-slate-950 border border-sky-500/50 text-center text-2xl font-mono font-bold tracking-[0.3em] text-white" />
+          <div id="otpError" class="hidden text-xs text-rose-400 font-semibold"></div>
+          <button type="button" id="submitQuoteBtn" onclick="submitFinalQuote()" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+            ✉️ Valider et recevoir le Devis & Bon de commande par email
+          </button>
+          <button type="button" onclick="backToForm()" class="text-xs text-slate-400 hover:underline">← Modifier mes coordonnées</button>
+        </div>
+      </div>
+
+      <!-- Étape 3 : Succès -->
+      <div id="stepSuccess" class="hidden text-center py-6 space-y-3">
+        <div class="text-4xl">✅</div>
+        <h3 class="text-xl font-bold text-white">Votre devis a été envoyé !</h3>
+        <p class="text-xs text-slate-300 max-w-md mx-auto">Vous venez de recevoir le <strong>Devis</strong> et le <strong>Bon de commande</strong> au format PDF dans votre boîte mail (pensez à vérifier vos courriers indésirables si besoin).</p>
+        <button onclick="closeCheckoutModal()" class="px-6 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_s1lKzCNRU7QRT-QnbtchqFWD0KaTkHZ2QT5F6uynQS9fDQ6R-OSxvuwziX_K4HPu1g/exec';
+    let books = [];
+    let settings = {};
+    let cart = []; // { num, format, qty }
+    let siretVerified = false;
+    let captchaExpected = 0;
+
+    function parseNum(v) {
+      const n = parseFloat(String(v || '').replace(',', '.').replace(/[^0-9.-]/g, ''));
+      return Number.isNaN(n) ? 0 : n;
+    }
+
+    function formatDriveUrl(url) {
+      if (!url) return '';
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w600`;
+      return url;
+    }
+
+    function calcSalePrice(printPrice, marginPct) {
+      const p = parseNum(printPrice);
+      const m = parseNum(marginPct || '30');
+      if (p <= 0) return 0;
+      return +(p * (1 + m / 100)).toFixed(2);
+    }
+
+    function isFormatEnabled(fmtObj) {
+      if (!fmtObj) return false;
+      return fmtObj.enabled === true || String(fmtObj.enabled).toUpperCase() === 'TRUE';
+    }
+
+    function generateCaptcha() {
+      const a = Math.floor(2 + Math.random() * 8);
+      const b = Math.floor(2 + Math.random() * 8);
+      captchaExpected = a + b;
+      document.getElementById('captchaQuestion').textContent = `${a} + ${b}`;
+      document.getElementById('captchaAnswer').value = '';
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filtered = books.filter(b =>
+        b.title.toLowerCase().includes(q) || (b.category || '').toLowerCase().includes(q)
+      );
+      const grid = document.getElementById('catalogGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="text-center py-10 text-sm text-slate-400">Aucun livre ne correspond à votre recherche.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(b => {
+        const img = formatDriveUrl(b.coverUrl);
+        const f = b.formats || {};
+        const btns = ['broche', 'relie'].filter(k => isFormatEnabled(f[k])).map(k => {
+          const unitHT = calcSalePrice(f[k].printPrice, f[k].margin || '30') || parseNum(f[k].price);
+          const pub = parseNum(f[k].price);
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-xs">
+                <span class="font-bold text-white">${k === 'relie' ? 'Relié' : 'Broché'}</span>
+                <span class="text-amber-400 font-bold ml-2">${unitHT.toFixed(2)} € HT</span>
+                ${pub > 0 ? `<span class="text-[11px] text-emerald-400 ml-2">(Public Loi Lang : ${pub.toFixed(2)} € TTC)</span>` : ''}
+              </div>
+              <button onclick="addToCart('${b.num}', '${k}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold transition">+ Ajouter au devis</button>
+            </div>`;
+        }).join('');
+
+        return `
+          <article class="rounded-2xl bg-dde-card/90 border border-dde-border p-4 flex flex-col sm:flex-row gap-4 items-start">
+            <div class="w-24 sm:w-28 aspect-[3/4] rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shrink-0">
+              ${img ? `<img src="${img}" alt="${b.title}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center p-2 text-[10px] text-center text-slate-400">${b.title}</div>`}
+            </div>
+            <div class="flex-1 w-full space-y-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">${b.category || ''}</span>
+              <h3 class="font-bold text-white text-base">${b.num} — ${b.title}</h3>
+              <div class="space-y-2 pt-1">${btns || '<span class="text-xs text-slate-500">Aucun format papier disponible.</span>'}</div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function addToCart(num, format) {
+      const b = books.find(x => x.num === num);
+      if (!b || !b.formats || !isFormatEnabled(b.formats[format])) return;
+      const existing = cart.find(x => x.num === num && x.format === format);
+      if (existing) existing.qty += 1;
+      else cart.push({ num, format, qty: 1 });
+      renderCart();
+    }
+
+    function updateCartQty(i, val) {
+      const q = Math.max(1, parseInt(val || '1', 10));
+      cart[i].qty = q;
+      renderCart();
+    }
+
+    function removeFromCart(i) {
+      cart.splice(i, 1);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function getTotals() {
+      const vatRate = parseNum(settings.vatRegime || '5.5');
+      const items = cart.map(c => {
+        const b = books.find(x => x.num === c.num) || {};
+        const fmt = (b.formats && b.formats[c.format]) || {};
+        const qty = Math.max(1, parseNum(c.qty));
+        const unitHT = calcSalePrice(fmt.printPrice, fmt.margin || '30') || parseNum(fmt.price);
+        const kdpUnit = parseNum(fmt.printPrice);
+        const publicPrice = parseNum(fmt.price);
+        const lineHT = +(qty * unitHT).toFixed(2);
+        const linePublic = +(qty * publicPrice).toFixed(2);
+        const resellerMarginEur = publicPrice > 0 ? +(linePublic - lineHT).toFixed(2) : 0;
+        const resellerMarginPct = publicPrice > 0 ? +(((publicPrice - unitHT) / publicPrice) * 100).toFixed(1) : 0;
+        return {
+          title: b.title || c.num,
+          num: c.num,
+          format: c.format === 'relie' ? 'Relié' : 'Broché',
+          qty, unitHT, lineHT, kdpUnit,
+          kdpLine: +(qty * kdpUnit).toFixed(2),
+          publicPrice, linePublic, resellerMarginEur, resellerMarginPct
+        };
+      });
+      const totalHT = +items.reduce((s, it) => s + it.lineHT, 0).toFixed(2);
+      const vatAmount = +(totalHT * (vatRate / 100)).toFixed(2);
+      const subTTC = +(totalHT + vatAmount).toFixed(2);
+      const shippingFee = subTTC > 35 ? 0.01 : 0;
+      const totalTTC = +(subTTC + shippingFee).toFixed(2);
+      const depositKdp = +items.reduce((s, it) => s + it.kdpLine, 0).toFixed(2);
+      const balanceRemaining = +Math.max(0, totalTTC - depositKdp).toFixed(2);
+      const cashDiscount = +(totalTTC * 0.05).toFixed(2);
+      const totalCashTTC = +(totalTTC - cashDiscount).toFixed(2);
+      const totalPublicCA = +items.reduce((s, it) => s + it.linePublic, 0).toFixed(2);
+      const totalResellerMarginEur = +items.reduce((s, it) => s + it.resellerMarginEur, 0).toFixed(2);
+      const totalResellerMarginPct = totalPublicCA > 0 ? +((totalResellerMarginEur / totalPublicCA) * 100).toFixed(1) : 0;
+      return {
+        items, vatRate, totalHT, vatAmount, shippingFee, totalTTC,
+        depositKdp, balanceRemaining, cashDiscount, totalCashTTC,
+        totalPublicCA, totalResellerMarginEur, totalResellerMarginPct
+      };
+    }
+
+    function renderCart() {
+      const wrap = document.getElementById('cartItems');
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      document.getElementById('headerBadge').textContent = totalQty;
+      document.getElementById('finalizeBtn').disabled = cart.length === 0;
+
+      if (!cart.length) {
+        wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aucun livre ajouté pour le moment.</p>';
+      } else {
+        wrap.innerHTML = cart.map((c, i) => {
+          const b = books.find(x => x.num === c.num) || {};
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 p-2 rounded-xl text-xs">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-white truncate">${b.title || c.num}</div>
+                <div class="text-[10px] text-slate-400">${c.format === 'relie' ? 'Relié' : 'Broché'}</div>
+              </div>
+              <input type="number" min="1" value="${c.qty}" onchange="updateCartQty(${i}, this.value)" class="w-14 px-1.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-center text-white" />
+              <button onclick="removeFromCart(${i})" class="text-rose-400 font-bold px-1">✕</button>
+            </div>`;
+        }).join('');
+      }
+
+      const t = getTotals();
+      document.getElementById('sumVatLabel').textContent = `TVA (${t.vatRate} %) :`;
+      document.getElementById('sumHT').textContent = `${t.totalHT.toFixed(2).replace('.', ',')} €`;
+      document.getElementById('sumVat').textContent = `${t.vatAmount.toFixed(2).replace('.', ',')} €`;
+      document.getElementById('sumShip').textContent = `${t.shippingFee.toFixed(2).replace('.', ',')} €`;
+      document.getElementById('sumTTC').textContent = `${t.totalTTC.toFixed(2).replace('.', ',')} €`;
+      document.getElementById('sumDeposit').textContent = `${t.depositKdp.toFixed(2).replace('.', ',')} €`;
+      document.getElementById('sumBalance').textContent = `${t.balanceRemaining.toFixed(2).replace('.', ',')} €`;
+      document.getElementById('sumCash').textContent = `${t.totalCashTTC.toFixed(2).replace('.', ',')} €`;
+
+      const marginBox = document.getElementById('marginBox');
+      if (t.totalPublicCA > 0) {
+        marginBox.classList.remove('hidden');
+        document.getElementById('sumPublicCA').textContent = `${t.totalPublicCA.toFixed(2).replace('.', ',')} €`;
+        document.getElementById('sumMarginEur').textContent = `+${t.totalResellerMarginEur.toFixed(2).replace('.', ',')} €`;
+        document.getElementById('sumMarginPct').textContent = `${t.totalResellerMarginPct} %`;
+      } else {
+        marginBox.classList.add('hidden');
+      }
+    }
+
+    function openCheckoutModal() {
+      if (!cart.length) return;
+      generateCaptcha();
+      document.getElementById('stepForm').classList.remove('hidden');
+      document.getElementById('stepOtp').classList.add('hidden');
+      document.getElementById('stepSuccess').classList.add('hidden');
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+    function closeCheckoutModal() { document.getElementById('checkoutModal').classList.add('hidden'); }
+    function backToForm() {
+      document.getElementById('stepOtp').classList.add('hidden');
+      document.getElementById('stepForm').classList.remove('hidden');
+    }
+
+    async function verifySiret() {
+      const siret = document.getElementById('proSiret').value.trim();
+      const status = document.getElementById('siretStatus');
+      const btn = document.getElementById('verifySiretBtn');
+      btn.disabled = true; btn.textContent = '...';
+      status.innerHTML = '<span class="text-slate-400">Vérification auprès de l’Annuaire des Entreprises...</span>';
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?api=verify_siret&siret=${encodeURIComponent(siret)}`).then(r => r.json());
+        if (res.ok && res.active) {
+          siretVerified = true;
+          status.innerHTML = `<span class="text-emerald-400 font-semibold">✓ Entreprise active vérifiée : ${res.companyName} (${res.siret})</span>`;
+          if (!document.getElementById('proCompany').value) document.getElementById('proCompany').value = res.companyName || '';
+          if (!document.getElementById('proShipAddr').value) document.getElementById('proShipAddr').value = res.address || '';
+        } else if (res.ok && !res.active) {
+          siretVerified = false;
+          status.innerHTML = `<span class="text-rose-400 font-semibold">✗ Entreprise trouvée mais statut : ${res.statusLabel}.</span>`;
+        } else {
+          siretVerified = false;
+          status.innerHTML = `<span class="text-rose-400 font-semibold">✗ ${res.error || 'SIRET invalide.'}</span>`;
+        }
+      } catch (e) {
+        status.innerHTML = '<span class="text-rose-400">Erreur réseau lors de la vérification.</span>';
+      }
+      btn.disabled = false; btn.textContent = 'Vérifier';
+    }
+
+    async function requestOtp() {
+      const err = document.getElementById('formError');
+      err.classList.add('hidden');
+      if (!siretVerified) { err.textContent = 'Veuillez d’abord vérifier un numéro SIRET/SIREN actif.'; err.classList.remove('hidden'); return; }
+      const company = document.getElementById('proCompany').value.trim();
+      const contact = document.getElementById('proContact').value.trim();
+      const email = document.getElementById('proEmail').value.trim();
+      const ship = document.getElementById('proShipAddr').value.trim();
+      if (!company || !contact || !email || !ship) { err.textContent = 'Veuillez remplir tous les champs obligatoires (*).'; err.classList.remove('hidden'); return; }
+      if (parseInt(document.getElementById('captchaAnswer').value, 10) !== captchaExpected) {
+        err.textContent = 'Réponse anti-robot incorrecte.'; err.classList.remove('hidden'); generateCaptcha(); return;
+      }
+
+      const btn = document.getElementById('sendOtpBtn');
+      btn.disabled = true; btn.textContent = 'Envoi du code en cours...';
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'send_otp', email })
+        }).then(r => r.json());
+        if (!res.ok) { err.textContent = res.error || 'Impossible d’envoyer le code.'; err.classList.remove('hidden'); }
+        else {
+          document.getElementById('otpEmailDisplay').textContent = email;
+          document.getElementById('stepForm').classList.add('hidden');
+          document.getElementById('stepOtp').classList.remove('hidden');
+        }
+      } catch (e) {
+        err.textContent = 'Erreur de connexion au serveur.'; err.classList.remove('hidden');
+      }
+      btn.disabled = false; btn.textContent = 'Recevoir mon code de vérification à 6 chiffres →';
+    }
+
+    function buildDocHtml(type, quoteNum, dateStr, client, t) {
+      const isOrder = type === 'order';
+      const orderNum = quoteNum.replace(/^DEV-/, 'BC-');
+      const titleDoc = isOrder ? 'BON DE COMMANDE' : 'DEVIS COMMERCIAL';
+      const returnEmail = settings.companyEmail || 'editionsdde@gmail.com';
+      const mailSubject = `Validation commande ${orderNum} (Réf. Devis ${quoteNum}) — ${client.companyName || ''}`;
+      const mailBody = `Bonjour,\n\nVeuillez trouver ci-joint le Bon de commande n° ${orderNum} (Réf. Devis ${quoteNum}) dûment daté et signé.\n\nJe vous confirme que le virement correspondant a été effectué (libellé : « Devis ${quoteNum} ») :\n[ ] Acompte KDP : ${t.depositKdp.toFixed(2)} € (solde de ${t.balanceRemaining.toFixed(2)} € à 30 j)\n[ ] Règlement intégral comptant (-5 %) : ${t.totalCashTTC.toFixed(2)} €\n\nBien cordialement,\n${client.contactName || client.companyName || ''}`;
+      const mailtoHref = `mailto:${encodeURIComponent(returnEmail)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+      const logoSrc = 'https://drive.google.com/thumbnail?id=1Ghukl3Isb24nnPmG1KbKJza708OtzUuv&sz=w600';
+      const rows = t.items.map(it => `
+        <tr>
+          <td style="padding:8px;border:1px solid #cbd5e1;">
+            <strong>${it.num} — ${it.title}</strong>
+            ${it.publicPrice > 0 ? `<div style="font-size:10px;color:#059669;margin-top:3px;">Prix de vente public TTC (Loi Lang) : <strong>${it.publicPrice.toFixed(2)} €</strong> &nbsp;|&nbsp; Marge revendeur estimée : <strong>${it.resellerMarginPct} %</strong> (<strong>+${it.resellerMarginEur.toFixed(2)} €</strong> sur ${it.qty} ex.)</div>` : ''}
+          </td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;">${it.format}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:center;">${it.qty}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:right;">${it.unitHT.toFixed(2)} €</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;">${it.lineHT.toFixed(2)} €</td>
+        </tr>`).join('');
+
+      return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><style>
+        body{font-family:Arial,sans-serif;color:#0f172a;font-size:12px;line-height:1.45;padding:28px;max-width:820px;margin:0 auto;}
+        h1{margin:0;color:#0284c7;font-size:24px;}
+        table{width:100%;border-collapse:collapse;margin-top:16px;}
+      </style></head><body>
+        <table style="margin-top:0;border:none;border-bottom:3px solid #d4af37;padding-bottom:14px;"><tr>
+          <td style="border:none;vertical-align:top;width:54%;">
+            <img src="${logoSrc}" alt="Logo Éditions DDe" style="max-height:82px;max-width:190px;object-fit:contain;margin-bottom:8px;display:block;" />
+            <h1>${titleDoc}</h1>
+            <p style="margin:6px 0 2px;"><strong>N° :</strong> ${isOrder ? orderNum : quoteNum} ${isOrder ? `&nbsp;|&nbsp; <strong>Réf. Devis :</strong> ${quoteNum}` : ''} &nbsp;|&nbsp; <strong>Date :</strong> ${dateStr}</p>
+            <p style="margin:2px 0;"><strong>${settings.companyName || 'Éditions DDe — La Librairie de Marc Tapage'}</strong></p>
+            <p style="margin:2px 0;color:#475569;font-size:11px;">${settings.companyAddress || 'Amiens, France'} ${settings.companySiret ? '• SIRET : ' + settings.companySiret : ''}</p>
+          </td>
+          <td style="border:1px solid #cbd5e1;border-left:4px solid #0f172a;padding:12px;width:46%;background:#f8fafc;vertical-align:top;">
+            <strong style="color:#0284c7;font-size:11px;text-transform:uppercase;">Client / Destinataire</strong><br/>
+            <strong>${client.companyName}</strong><br/>
+            ${client.siret ? 'SIRET : ' + client.siret + '<br/>' : ''}
+            ${client.contactName ? 'À l’att. de : ' + client.contactName + '<br/>' : ''}
+            Livraison : ${client.shippingAddress}<br/>
+            Email : ${client.email}
+          </td>
+        </tr></table>
+        <table><thead><tr style="background:#0f172a;color:#fff;">
+          <th style="padding:8px;text-align:left;">Désignation</th><th style="padding:8px;">Format</th><th style="padding:8px;">Qté</th><th style="padding:8px;text-align:right;">PU HT</th><th style="padding:8px;text-align:right;">Total HT</th>
+        </tr></thead><tbody>${rows}</tbody></table>
+        <table style="width:45%;margin-left:auto;margin-top:16px;">
+          <tr><td style="padding:6px;border:1px solid #cbd5e1;">Total HT</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:right;"><strong>${t.totalHT.toFixed(2)} €</strong></td></tr>
+          <tr><td style="padding:6px;border:1px solid #cbd5e1;">TVA (${t.vatRate} %)</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:right;">${t.vatAmount.toFixed(2)} €</td></tr>
+          <tr><td style="padding:6px;border:1px solid #cbd5e1;">Frais de port (Amazon)</td><td style="padding:6px;border:1px solid #cbd5e1;text-align:right;">${t.shippingFee.toFixed(2)} €</td></tr>
+          <tr style="background:#fef3c7;"><td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;">TOTAL TTC</td><td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;font-size:14px;">${t.totalTTC.toFixed(2)} €</td></tr>
+        </table>
+        <div style="margin-top:16px;padding:12px 14px;background:#f1f5f9;border-left:4px solid #0284c7;font-size:11px;">
+          <p style="margin:0 0 6px;"><strong>Délais de livraison :</strong> ${settings.deliveryTerms || '4 à 6 semaines environ via Amazon.'}</p>
+          <p style="margin:0 0 4px;"><strong>Option standard :</strong> acompte de <strong>${t.depositKdp.toFixed(2)} €</strong> à la commande, solde de <strong>${t.balanceRemaining.toFixed(2)} €</strong> à 30 j.</p>
+          <p style="margin:0 0 6px;"><strong>Option comptant (-5 %) :</strong> <strong>${t.totalCashTTC.toFixed(2)} € TTC</strong> à la commande.</p>
+          <div style="margin-top:6px;padding:8px;background:#fff;border:1px solid #cbd5e1;">
+            <strong>Virement :</strong> M. DELPLACE David | IBAN : <strong>FR76 4061 8805 2900 0407 1769 873</strong> | BIC : <strong>BOUS FRPP XXX</strong><br/>
+            <span style="color:#b45309;font-weight:bold;">Libellé obligatoire : Devis ${quoteNum}</span>
+          </div>
+        </div>
+        ${isOrder ? `<div style="margin-top:20px;border:2px dashed #64748b;padding:14px;background:#f8fafc;text-align:center;">
+          <a href="${mailtoHref}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#fff;text-decoration:none;font-weight:bold;border-radius:6px;">✉️ Envoyer ma validation par email (message pré-rempli)</a>
+        </div>` : ''}
+        <div style="margin-top:20px;font-size:9px;color:#475569;border-top:1px solid #cbd5e1;padding-top:8px;white-space:pre-line;">
+          <strong>CONDITIONS GÉNÉRALES DE VENTE (CGV) :</strong>\n${settings.cgvText || ''}
+        </div>
+      </body></html>`;
+    }
+
+    async function submitFinalQuote() {
+      const otp = document.getElementById('otpInput').value.trim();
+      const err = document.getElementById('otpError');
+      err.classList.add('hidden');
+      if (otp.length !== 6) { err.textContent = 'Veuillez saisir les 6 chiffres reçus par email.'; err.classList.remove('hidden'); return; }
+
+      const now = new Date();
+      const quoteNum = 'DEV-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+      const dateStr = now.toLocaleDateString('fr-FR');
+      const client = {
+        siret: document.getElementById('proSiret').value.trim(),
+        companyName: document.getElementById('proCompany').value.trim(),
+        contactName: document.getElementById('proContact').value.trim(),
+        phone: document.getElementById('proPhone').value.trim(),
+        email: document.getElementById('proEmail').value.trim(),
+        shippingAddress: document.getElementById('proShipAddr').value.trim(),
+        billingSame: document.getElementById('proBillSame').checked,
+        billingAddress: document.getElementById('proBillAddr').value.trim()
+      };
+      const t = getTotals();
+
+      const btn = document.getElementById('submitQuoteBtn');
+      btn.disabled = true; btn.textContent = 'Génération et envoi des PDF...';
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'submit_pro_quote',
+            otp,
+            toEmail: client.email,
+            quoteNum,
+            dateStr,
+            client,
+            items: t.items,
+            totals: { totalHT: t.totalHT, vatAmount: t.vatAmount, shippingFee: t.shippingFee, totalTTC: t.totalTTC },
+            quoteHtml: buildDocHtml('quote', quoteNum, dateStr, client, t),
+            orderHtml: buildDocHtml('order', quoteNum, dateStr, client, t)
+          })
+        }).then(r => r.json());
+        if (!res.ok) {
+          err.textContent = res.error || 'Code invalide.';
+          err.classList.remove('hidden');
+        } else {
+          document.getElementById('stepOtp').classList.add('hidden');
+          document.getElementById('stepSuccess').classList.remove('hidden');
+          clearCart();
+        }
+      } catch (e) {
+        err.textContent = 'Erreur lors de l’envoi du devis.';
+        err.classList.remove('hidden');
+      }
+      btn.disabled = false; btn.textContent = '✉️ Valider et recevoir le Devis & Bon de commande par email';
+    }
+
+    fetch(`${APPS_SCRIPT_URL}?api=catalog`)
+      .then(r => r.json())
+      .then(data => {
+        books = data.books || [];
+        settings = data.settings || {};
+        renderCatalog();
+        renderCart();
+      })
+      .catch(() => {
+        document.getElementById('catalogGrid').innerHTML = '<div class="text-center py-10 text-sm text-rose-400">Erreur de chargement du catalogue.</div>';
+      });
+  </script>
+</body>
+</html>
