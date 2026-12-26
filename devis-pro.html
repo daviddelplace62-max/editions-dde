@@ -388,27 +388,48 @@
     }
 
     async function verifySiret() {
-      const siret = document.getElementById('proSiret').value.trim();
+      const rawSiret = document.getElementById('proSiret').value.trim();
+      const clean = rawSiret.replace(/\D/g, '');
       const status = document.getElementById('siretStatus');
       const btn = document.getElementById('verifySiretBtn');
+
+      if (clean.length !== 9 && clean.length !== 14) {
+        siretVerified = false;
+        status.innerHTML = '<span class="text-rose-400 font-semibold">✗ Veuillez saisir un SIREN (9 chiffres) ou SIRET (14 chiffres) valide.</span>';
+        return;
+      }
+
       btn.disabled = true; btn.textContent = '...';
       status.innerHTML = '<span class="text-slate-400">Vérification auprès de l’Annuaire des Entreprises...</span>';
       try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?api=verify_siret&siret=${encodeURIComponent(siret)}`).then(r => r.json());
-        if (res.ok && res.active) {
-          siretVerified = true;
-          status.innerHTML = `<span class="text-emerald-400 font-semibold">✓ Entreprise active vérifiée : ${res.companyName} (${res.siret})</span>`;
-          if (!document.getElementById('proCompany').value) document.getElementById('proCompany').value = res.companyName || '';
-          if (!document.getElementById('proShipAddr').value) document.getElementById('proShipAddr').value = res.address || '';
-        } else if (res.ok && !res.active) {
+        // Appel direct à l'API officielle gratuite de l'État français (CORS ouvert)
+        const resp = await fetch(`https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(clean)}&page=1&per_page=1`);
+        if (!resp.ok) throw new Error('API indisponible');
+        const json = await resp.json();
+
+        if (!json.results || !json.results.length) {
           siretVerified = false;
-          status.innerHTML = `<span class="text-rose-400 font-semibold">✗ Entreprise trouvée mais statut : ${res.statusLabel}.</span>`;
+          status.innerHTML = '<span class="text-rose-400 font-semibold">✗ Aucune entreprise trouvée pour ce numéro SIRET/SIREN.</span>';
         } else {
-          siretVerified = false;
-          status.innerHTML = `<span class="text-rose-400 font-semibold">✗ ${res.error || 'SIRET invalide.'}</span>`;
+          const ent = json.results[0];
+          const active = ent.etat_administratif === 'A';
+          const siege = ent.siege || {};
+          const companyName = ent.nom_complet || ent.nom_raison_sociale || '';
+          const siretFound = siege.siret || ent.siren || clean;
+          const addressFound = siege.adresse || '';
+
+          if (active) {
+            siretVerified = true;
+            status.innerHTML = `<span class="text-emerald-400 font-semibold">✓ Entreprise active vérifiée : ${companyName} (${siretFound})</span>`;
+            if (!document.getElementById('proCompany').value) document.getElementById('proCompany').value = companyName;
+            if (!document.getElementById('proShipAddr').value) document.getElementById('proShipAddr').value = addressFound;
+          } else {
+            siretVerified = false;
+            status.innerHTML = `<span class="text-rose-400 font-semibold">✗ Entreprise trouvée (${companyName}) mais statut : Fermée / Cessée.</span>`;
+          }
         }
       } catch (e) {
-        status.innerHTML = '<span class="text-rose-400">Erreur réseau lors de la vérification.</span>';
+        status.innerHTML = '<span class="text-rose-400">Erreur réseau lors de la vérification. Réessayez dans un instant.</span>';
       }
       btn.disabled = false; btn.textContent = 'Vérifier';
     }
