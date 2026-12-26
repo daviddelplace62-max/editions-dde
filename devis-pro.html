@@ -313,9 +313,10 @@
       const totalHT = +items.reduce((s, it) => s + it.lineHT, 0).toFixed(2);
       const vatAmount = +(totalHT * (vatRate / 100)).toFixed(2);
       const subTTC = +(totalHT + vatAmount).toFixed(2);
-      const shippingFee = subTTC > 35 ? 0.01 : 0;
-      const totalTTC = +(subTTC + shippingFee).toFixed(2);
       const depositKdp = +items.reduce((s, it) => s + it.kdpLine, 0).toFixed(2);
+      const minKdpReached = depositKdp >= 35;
+      const shippingFee = minKdpReached ? 0.01 : 0;
+      const totalTTC = +(subTTC + shippingFee).toFixed(2);
       const balanceRemaining = +Math.max(0, totalTTC - depositKdp).toFixed(2);
       const cashDiscount = +(totalTTC * 0.05).toFixed(2);
       const totalCashTTC = +(totalTTC - cashDiscount).toFixed(2);
@@ -323,7 +324,7 @@
       const totalResellerMarginEur = +items.reduce((s, it) => s + it.resellerMarginEur, 0).toFixed(2);
       const totalResellerMarginPct = totalPublicCA > 0 ? +((totalResellerMarginEur / totalPublicCA) * 100).toFixed(1) : 0;
       return {
-        items, vatRate, totalHT, vatAmount, shippingFee, totalTTC,
+        items, vatRate, totalHT, vatAmount, shippingFee, minKdpReached, totalTTC,
         depositKdp, balanceRemaining, cashDiscount, totalCashTTC,
         totalPublicCA, totalResellerMarginEur, totalResellerMarginPct
       };
@@ -333,7 +334,6 @@
       const wrap = document.getElementById('cartItems');
       const totalQty = cart.reduce((s, c) => s + c.qty, 0);
       document.getElementById('headerBadge').textContent = totalQty;
-      document.getElementById('finalizeBtn').disabled = cart.length === 0;
 
       if (!cart.length) {
         wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aucun livre ajouté pour le moment.</p>';
@@ -356,7 +356,26 @@
       document.getElementById('sumVatLabel').textContent = `TVA (${t.vatRate} %) :`;
       document.getElementById('sumHT').textContent = `${t.totalHT.toFixed(2).replace('.', ',')} €`;
       document.getElementById('sumVat').textContent = `${t.vatAmount.toFixed(2).replace('.', ',')} €`;
-      document.getElementById('sumShip').textContent = `${t.shippingFee.toFixed(2).replace('.', ',')} €`;
+
+      const shipEl = document.getElementById('sumShip');
+      const finalizeBtn = document.getElementById('finalizeBtn');
+      if (!cart.length) {
+        shipEl.textContent = '0,00 €';
+        shipEl.className = 'text-slate-300';
+        finalizeBtn.disabled = true;
+        finalizeBtn.textContent = 'Finaliser mon devis →';
+      } else if (!t.minKdpReached) {
+        shipEl.textContent = 'Minimum non atteint (ajoutez des ex.)';
+        shipEl.className = 'text-amber-400 text-[11px]';
+        finalizeBtn.disabled = true;
+        finalizeBtn.textContent = 'Ajoutez des exemplaires (expédition impossible)';
+      } else {
+        shipEl.textContent = `${t.shippingFee.toFixed(2).replace('.', ',')} €`;
+        shipEl.className = 'text-emerald-400';
+        finalizeBtn.disabled = false;
+        finalizeBtn.textContent = 'Finaliser mon devis →';
+      }
+
       document.getElementById('sumTTC').textContent = `${t.totalTTC.toFixed(2).replace('.', ',')} €`;
       document.getElementById('sumDeposit').textContent = `${t.depositKdp.toFixed(2).replace('.', ',')} €`;
       document.getElementById('sumBalance').textContent = `${t.balanceRemaining.toFixed(2).replace('.', ',')} €`;
