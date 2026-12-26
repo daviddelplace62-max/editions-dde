@@ -240,7 +240,7 @@
         const img = formatDriveUrl(b.coverUrl);
         const f = b.formats || {};
         const btns = ['broche', 'relie'].filter(k => isFormatEnabled(f[k])).map(k => {
-          const unitHT = calcSalePrice(f[k].printPrice, f[k].margin || '30') || parseNum(f[k].price);
+          const unitHT = (f[k].unitHT !== undefined ? parseNum(f[k].unitHT) : 0) || calcSalePrice(f[k].printPrice, f[k].margin || '30') || parseNum(f[k].price);
           const pub = parseNum(f[k].price);
           return `
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
@@ -298,7 +298,7 @@
         const b = books.find(x => x.num === c.num) || {};
         const fmt = (b.formats && b.formats[c.format]) || {};
         const qty = Math.max(1, parseNum(c.qty));
-        const unitHT = calcSalePrice(fmt.printPrice, fmt.margin || '30') || parseNum(fmt.price);
+        const unitHT = (fmt.unitHT !== undefined ? parseNum(fmt.unitHT) : 0) || calcSalePrice(fmt.printPrice, fmt.margin || '30') || parseNum(fmt.price);
         const kdpUnit = parseNum(fmt.printPrice);
         const publicPrice = parseNum(fmt.price);
         const lineHT = +(qty * unitHT).toFixed(2);
@@ -546,7 +546,7 @@
           <p style="margin:0 0 4px;"><strong>Option standard :</strong> acompte de <strong>${t.depositKdp.toFixed(2)} €</strong> à la commande, solde de <strong>${t.balanceRemaining.toFixed(2)} €</strong> à 30 j.</p>
           <p style="margin:0 0 6px;"><strong>Option comptant (-5 %) :</strong> <strong>${t.totalCashTTC.toFixed(2)} € TTC</strong> à la commande.</p>
           <div style="margin-top:6px;padding:8px;background:#fff;border:1px solid #cbd5e1;">
-            <strong>Virement :</strong> M. DELPLACE David | IBAN : <strong>FR76 4061 8805 2900 0407 1769 873</strong> | BIC : <strong>BOUS FRPP XXX</strong><br/>
+            <strong>Virement :</strong> {{BANK_HOLDER}} | IBAN : <strong>{{BANK_IBAN}}</strong> | BIC : <strong>{{BANK_BIC}}</strong><br/>
             <span style="color:#b45309;font-weight:bold;">Libellé obligatoire : Devis ${quoteNum}</span>
           </div>
         </div>
