@@ -210,19 +210,26 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div id="headerLogoWrap" class="w-16 h-16 rounded-2xl bg-slate-950/90 border border-sky-500/30 flex items-center justify-center overflow-hidden shadow-lg shadow-sky-500/20">
-          <span class="font-serif font-bold text-sky-400 text-2xl">D</span>
+          <span class="font-serif font-bold text-sky-400 text-2xl neon-text">D</span>
         </div>
-        <div>
-          <span class="font-serif font-bold text-lg text-white leading-none block">Éditions DDe</span>
-          <span class="text-[11px] text-sky-400 font-medium tracking-wider uppercase">« ça va déplumer »</span>
+        <div class="hidden sm:block">
+          <span class="font-serif font-bold text-white text-lg leading-none block">Éditions DDe</span>
+          <span class="text-[11px] text-amber-400 font-medium">La Librairie de Marc Tapage</span>
         </div>
       </div>
-      <nav class="flex items-center gap-3 sm:gap-6 text-sm font-medium text-slate-300">
+      <nav class="flex items-center gap-2 sm:gap-4 text-sm font-medium text-slate-300">
         <a href="#collections" class="hidden sm:inline hover:text-sky-400 transition">Catalogue</a>
         <a href="#apropos" class="hidden sm:inline hover:text-sky-400 transition">À propos</a>
         <a href="devis-pro.html" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 hover:bg-amber-500/30 text-xs sm:text-sm font-semibold transition whitespace-nowrap">
           🏢 Espace Pro — Devis
         </a>
+        <button onclick="openShareModal()" type="button" aria-label="Partager le site"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 hover:bg-sky-500/30 text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+          </svg>
+          <span class="hidden sm:inline">Partager</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -365,9 +372,49 @@
     </div>
   </div>
 
+  <!-- Modale de partage multi-réseaux -->
+  <div id="shareModal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="if(event.target===this) closeShareModal()">
+    <div class="relative w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 p-6 shadow-2xl space-y-5">
+      <button onclick="closeShareModal()" type="button" aria-label="Fermer"
+              class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+      <div>
+        <h3 class="font-serif text-xl font-bold text-white">Partager Éditions DDe</h3>
+        <p class="text-xs text-slate-400 mt-1">Faites découvrir La Librairie de Marc Tapage autour de vous.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <a id="shareWhatsapp" href="#" target="_blank" rel="noopener"
+           class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-xs font-bold transition">
+          WhatsApp
+        </a>
+        <a id="shareFacebook" href="#" target="_blank" rel="noopener"
+           class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-300 hover:bg-blue-500/25 text-xs font-bold transition">
+          Facebook
+        </a>
+        <a id="shareX" href="#" target="_blank" rel="noopener"
+           class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 hover:bg-slate-700 text-xs font-bold transition">
+          X (Twitter)
+        </a>
+        <a id="shareLinkedin" href="#" target="_blank" rel="noopener"
+           class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-300 hover:bg-sky-500/25 text-xs font-bold transition">
+          LinkedIn
+        </a>
+        <a id="shareEmail" href="#"
+           class="col-span-2 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 text-xs font-bold transition">
+          ✉️ Partager par email
+        </a>
+      </div>
+      <div class="flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-xl p-1.5 pl-3">
+        <input id="shareUrlInput" type="text" readonly class="flex-1 bg-transparent text-xs text-slate-300 focus:outline-none truncate" />
+        <button id="copyShareBtn" onclick="copyShareUrl()" type="button"
+                class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition shrink-0 cursor-pointer">
+          Copier
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_s1lKzCNRU7QRT-QnbtchqFWD0KaTkHZ2QT5F6uynQS9fDQ6R-OSxvuwziX_K4HPu1g/exec';
-    const FORMAT_LABELS = { broche: 'Broché', relie: 'Relié', kindle: 'Kindle' };
     let books = [];
     let settings = {};
     let activeCategory = 'Tous';
@@ -376,118 +423,101 @@
 
     document.getElementById('yearNow').textContent = new Date().getFullYear();
 
-    function renderAirportCounter(num) {
-      const board = document.getElementById('airportCounter');
-      if (!board) return;
-      const val = Math.max(100, parseInt(num, 10) || 100);
-      const str = String(val).padStart(4, '0');
-      const existing = board.querySelectorAll('.flap-digit');
-      if (existing.length !== str.length) {
-        board.innerHTML = str.split('').map(d => `<span class="flap-digit tick">${d}</span>`).join('');
-        return;
-      }
-      str.split('').forEach((d, idx) => {
-        const el = existing[idx];
-        if (el.textContent !== d) {
-          el.classList.remove('tick');
-          void el.offsetWidth;
-          el.textContent = d;
-          el.classList.add('tick');
-        }
-      });
-    }
-
     function formatDriveUrl(url) {
       if (!url) return '';
-      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1600`;
+      const match = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w600`;
       return url;
     }
 
-    function formatPriceFR(raw) {
-      const cleaned = String(raw || '').trim().replace(/\s*€\s*$/i, '').replace(',', '.');
-      const num = parseFloat(cleaned);
-      return Number.isNaN(num) ? '' : `${num.toFixed(2).replace('.', ',')}€`;
+    function applySettings() {
+      const logoUrl = formatDriveUrl(settings.logoUrl);
+      if (logoUrl) {
+        document.getElementById('headerLogoWrap').innerHTML = `<img src="${logoUrl}" alt="Logo Éditions DDe" referrerpolicy="no-referrer" class="w-full h-full object-contain logo-neon" />`;
+      }
+      const heroUrl = formatDriveUrl(settings.heroUrl);
+      const bgImg = document.getElementById('continuousBgImg');
+      if (heroUrl && bgImg) {
+        bgImg.src = heroUrl;
+        bgImg.classList.remove('hidden');
+      }
+      if (settings.shopTitle) document.getElementById('aboutShopTitle').textContent = settings.shopTitle;
+      if (settings.shopIntro) document.getElementById('aboutShopIntro').textContent = settings.shopIntro;
+      if (settings.authorTitle) document.getElementById('aboutAuthorTitle').textContent = settings.authorTitle;
+      if (settings.authorBio) document.getElementById('aboutAuthorBio').textContent = settings.authorBio;
+      const tagsEl = document.getElementById('aboutAuthorTags');
+      if (tagsEl && settings.authorTags) {
+        tagsEl.innerHTML = String(settings.authorTags).split('•').map(t => t.trim()).filter(Boolean)
+          .map(t => `<span class="px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-xs text-slate-300 font-medium">${t}</span>`).join('');
+      }
+    }
+
+    function renderAirportCounter(count) {
+      const board = document.getElementById('airportCounter');
+      if (!board) return;
+      const str = String(Math.max(100, parseInt(count || 100, 10))).padStart(4, '0');
+      board.innerHTML = str.split('').map(d => `<span class="flap-digit tick">${d}</span>`).join('');
+    }
+
+    function isFormatEnabled(fmtObj) {
+      if (!fmtObj) return false;
+      return fmtObj.enabled === true || String(fmtObj.enabled).toUpperCase() === 'TRUE';
     }
 
     function getActiveFormats(b) {
       const f = b.formats || {};
-      return ['broche', 'relie', 'kindle']
-        .filter(k => f[k] && f[k].enabled)
-        .map(k => ({ key: k, label: FORMAT_LABELS[k], price: formatPriceFR(f[k].price || '') }));
-    }
-
-    function getCatalogPriceLabel(b) {
-      const active = getActiveFormats(b).filter(f => f.price);
-      if (!active.length) return '';
-      if (active.length === 1) return active[0].price;
-      const sorted = [...active].sort((a, c) => parseFloat(a.price.replace(',', '.')) - parseFloat(c.price.replace(',', '.')));
-      return `Dès ${sorted[0].price}`;
+      const list = [];
+      if (isFormatEnabled(f.broche)) list.push({ key: 'broche', label: 'Broché', price: f.broche.price });
+      if (isFormatEnabled(f.relie)) list.push({ key: 'relie', label: 'Relié', price: f.relie.price });
+      if (isFormatEnabled(f.kindle)) list.push({ key: 'kindle', label: 'Kindle', price: f.kindle.price });
+      return list;
     }
 
     function renderFormatsListHtml(b) {
-      const active = getActiveFormats(b);
-      if (!active.length) return '';
-      return `<div class="space-y-1.5">${active.map(f => `
+      const formats = getActiveFormats(b);
+      if (!formats.length) return '';
+      return `<div class="space-y-1.5">${formats.map(f => `
         <div class="flex items-center justify-between text-xs bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-1.5">
-          <span class="font-semibold text-slate-200">${f.label}</span>
-          <span class="font-bold text-amber-400">${f.price || '—'}</span>
+          <span class="text-slate-300 font-medium">${f.label}</span>
+          <span class="text-amber-400 font-bold">${f.price ? f.price + ' €' : 'Voir Amazon'}</span>
         </div>`).join('')}</div>`;
     }
 
-    function getFeaturedBook() {
-      const featuredNum = String(settings.featuredNum || '').trim();
-      return (featuredNum && books.find(x => x.num === featuredNum)) || books.find(x => x.num === '1_002') || books[0];
+    function getCatalogPriceLabel(b) {
+      const formats = getActiveFormats(b);
+      const first = formats.find(f => f.price);
+      return first ? `${first.price} €` : 'Voir prix';
     }
 
-    function applySettings() {
-      if (settings.logoUrl) {
-        document.getElementById('headerLogoWrap').innerHTML =
-          `<img src="${formatDriveUrl(settings.logoUrl)}" alt="Logo DDe" referrerpolicy="no-referrer" class="w-full h-full object-contain logo-neon" />`;
-      }
-      if (settings.heroUrl) {
-        const bg = document.getElementById('continuousBgImg');
-        bg.src = formatDriveUrl(settings.heroUrl);
-        bg.classList.remove('hidden');
-      }
-      document.getElementById('aboutShopTitle').textContent = settings.shopTitle || 'La Librairie de Marc Tapage';
-      document.getElementById('aboutShopIntro').textContent = settings.shopIntro || '';
-      document.getElementById('aboutAuthorTitle').textContent = settings.authorTitle || 'À propos de l’auteur — David Delplace';
-      document.getElementById('aboutAuthorBio').textContent = settings.authorBio || '';
-      const tags = String(settings.authorTags || '').split('•').map(t => t.trim()).filter(Boolean);
-      document.getElementById('aboutAuthorTags').innerHTML = tags.map(t =>
-        `<span class="px-2.5 py-1 rounded-full bg-slate-900/80 border border-slate-700 text-[11px] font-medium text-sky-300">${t}</span>`
-      ).join('');
+    function getFeaturedBook() {
+      if (!books.length) return null;
+      const num = String(settings.featuredNum || '').trim();
+      return (num && books.find(b => String(b.num).trim() === num)) || books[0];
     }
 
     function renderFeatured() {
+      const wrap = document.getElementById('featuredBookCard');
+      if (!wrap) return;
       const b = getFeaturedBook();
-      if (!b) return;
-      const frontSrc = formatDriveUrl(b.coverUrl);
-      const backSrc = formatDriveUrl(b.backCoverUrl);
-      const hasBack = Boolean(backSrc);
-      const safeTitle = b.title.replace(/'/g, "\\'");
+      if (!b) {
+        wrap.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Chargement du coup de cœur...</div>`;
+        return;
+      }
+      const front = formatDriveUrl(b.coverUrl);
+      const back = formatDriveUrl(b.backCoverUrl);
+      const hasBack = Boolean(back);
+      const safeTitle = String(b.title || '').replace(/'/g, "\\'");
+      const frontHtml = front
+        ? `<img src="${front}" alt="${b.title}" referrerpolicy="no-referrer" onclick="openLightbox('${front}', '${safeTitle}')" class="w-full h-full object-cover cursor-zoom-in" />`
+        : `<div class="w-full h-full flex items-center justify-center p-4 text-center font-serif text-lg text-white">${b.title}</div>`;
+      const backHtml = hasBack
+        ? `<img src="${back}" alt="${b.title} — 4e" referrerpolicy="no-referrer" onclick="openLightbox('${back}', '${safeTitle} (4e)')" class="w-full h-full object-cover cursor-zoom-in" />`
+        : frontHtml;
 
-      const frontHtml = frontSrc
-        ? `<img src="${frontSrc}" alt="${b.title}" referrerpolicy="no-referrer"
-                onclick="openLightbox('${frontSrc}', '${safeTitle} — 1re de couverture')"
-                class="w-full h-full object-cover cursor-zoom-in" />`
-        : `<div class="w-full h-full bg-gradient-to-br ${b.color || 'from-sky-700 to-slate-900'} p-6 flex flex-col justify-between text-center">
-             <span class="text-[10px] tracking-[0.2em] text-amber-300 uppercase font-semibold">${b.category}</span>
-             <h3 class="font-serif text-2xl font-bold text-white leading-tight">${b.title}</h3>
-             <span class="text-[11px] font-bold text-sky-300">Éditions DDe</span>
-           </div>`;
-
-      const backHtml = backSrc
-        ? `<img src="${backSrc}" alt="${b.title} — 4e de couverture" referrerpolicy="no-referrer"
-                onclick="openLightbox('${backSrc}', '${safeTitle} — 4e de couverture')"
-                class="w-full h-full object-cover cursor-zoom-in" />`
-        : `<div class="w-full h-full bg-slate-900 p-6 flex items-center justify-center text-center text-xs text-slate-400">4e de couverture non renseignée</div>`;
-
-      document.getElementById('featuredBookCard').innerHTML = `
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">★ Sélection du libraire</span>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Disponible</span>
+      wrap.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">★ Sélection à la une</span>
+          <span class="text-[11px] text-sky-400 font-semibold">${b.category || ''}</span>
         </div>
         <div class="book-scene">
           <div id="featuredBookPivot" class="book-pivot ${featuredSide === 'back' && hasBack ? 'is-back' : ''}">
@@ -602,6 +632,30 @@
     function movePan(e) { if (!isPanning) return; lbX = e.clientX - panStartX; lbY = e.clientY - panStartY; applyLightboxTransform(); }
     function endPan() { isPanning = false; }
 
+    function openShareModal() {
+      const url = window.location.href;
+      const text = 'Découvrez Éditions DDe — La Librairie de Marc Tapage !';
+      document.getElementById('shareUrlInput').value = url;
+      document.getElementById('shareWhatsapp').href = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+      document.getElementById('shareFacebook').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+      document.getElementById('shareX').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+      document.getElementById('shareLinkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+      document.getElementById('shareEmail').href = `mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(text + '\n\n' + url)}`;
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+    }
+    function copyShareUrl() {
+      const input = document.getElementById('shareUrlInput');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try { document.execCommand('copy'); } catch (e) {}
+      const btn = document.getElementById('copyShareBtn');
+      btn.textContent = 'Copié ✓';
+      setTimeout(() => { btn.textContent = 'Copier'; }, 1800);
+    }
+
     fetch(`${APPS_SCRIPT_URL}?api=catalog`)
       .then(r => r.json())
       .then(data => {
@@ -655,6 +709,57 @@
       }
       btn.disabled = false;
       btn.textContent = 'M’alerter →';
+    }
+
+    function getShareUrl() {
+      const href = window.location.href || '';
+      return href.startsWith('http') ? href : 'https://daviddelplace62-max.github.io/editions-dde/';
+    }
+
+    function openShareModal() {
+      const url = getShareUrl();
+      const text = 'Découvrez Éditions DDe — La Librairie de Marc Tapage !';
+      const encUrl = encodeURIComponent(url);
+      const encText = encodeURIComponent(text);
+
+      document.getElementById('shareUrlInput').value = url;
+      document.getElementById('shareWhatsapp').href = `https://wa.me/?text=${encText}%20${encUrl}`;
+      document.getElementById('shareFacebook').href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+      document.getElementById('shareX').href = `https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}`;
+      document.getElementById('shareLinkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}`;
+      document.getElementById('shareEmail').href = `mailto:?subject=${encText}&body=${encText}%0A%0A${encUrl}`;
+      document.getElementById('copyShareBtn').textContent = 'Copier';
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+    }
+
+    function copyShareUrl() {
+      const input = document.getElementById('shareUrlInput');
+      const btn = document.getElementById('copyShareBtn');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        btn.textContent = 'Copié !';
+        setTimeout(() => { btn.textContent = 'Copier'; }, 2000);
+      } catch (e) {
+        btn.textContent = 'Erreur';
+      }
+    }
+
+    function nativeShare() {
+      if (navigator.share) {
+        navigator.share({
+          title: 'Éditions DDe — La Librairie de Marc Tapage',
+          text: 'Découvrez le catalogue des Éditions DDe !',
+          url: getShareUrl()
+        }).catch(() => {});
+      } else {
+        copyShareUrl();
+      }
     }
   </script>
 </body>
