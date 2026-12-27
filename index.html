@@ -656,75 +656,25 @@
       setTimeout(() => { btn.textContent = 'Copier'; }, 1800);
     }
 
-    function loadDemoCatalog() {
-      books = [
-        {
-          id: 'demo-1',
-          num: '01',
-          title: 'L’IA au pouvoir (Aperçu)',
-          subtitle: 'Mode aperçu local — les vrais livres se chargent automatiquement sur GitHub Pages.',
-          category: 'IA & Futurs',
-          color: 'from-sky-900 to-slate-900',
-          amazonUrl: 'https://www.amazon.fr',
-          coverUrl: '',
-          backCoverUrl: '',
-          formats: {
-            broche: { enabled: true, price: '14,90' },
-            relie: { enabled: true, price: '22,90' },
-            kindle: { enabled: true, price: '4,99' }
-          }
-        },
-        {
-          id: 'demo-2',
-          num: '02',
-          title: 'Journal d’un voyageur du futur (Aperçu)',
-          subtitle: 'Exemple de fiche livre en mode prévisualisation.',
-          category: 'Science-Fiction',
-          color: 'from-amber-900 to-slate-900',
-          amazonUrl: 'https://www.amazon.fr',
-          coverUrl: '',
-          backCoverUrl: '',
-          formats: {
-            broche: { enabled: true, price: '12,50' }
-          }
+    fetch(`${APPS_SCRIPT_URL}?api=catalog`)
+      .then(r => r.json())
+      .then(data => {
+        books = data.books || [];
+        settings = data.settings || {};
+        featuredSide = 'front';
+        applySettings();
+        renderFeatured();
+        renderCatalog();
+        if (typeof data.subscriberCount === 'number') {
+          renderAirportCounter(data.subscriberCount);
         }
-      ];
-      settings = {
-        shopTitle: 'La Librairie de Marc Tapage',
-        shopIntro: 'Votre intermédiaire et gérant des Éditions DDe.',
-        authorTitle: 'À propos de l’auteur — David Delplace',
-        authorBio: 'Basé à Amiens, passionné par la création, la science-fiction et l’intelligence artificielle.',
-        authorTags: 'Amiens • Création & DIY • Science-Fiction • IA'
-      };
-      applySettings();
-      renderFeatured();
-      renderCatalog();
-      renderAirportCounter(100);
-    }
-
-    if (window.location.protocol === 'blob:') {
-      loadDemoCatalog();
-    } else {
-      fetch(`${APPS_SCRIPT_URL}?api=catalog`)
-        .then(r => {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        })
-        .then(data => {
-          books = data.books || [];
-          settings = data.settings || {};
-          featuredSide = 'front';
-          applySettings();
-          renderFeatured();
-          renderCatalog();
-          if (typeof data.subscriberCount === 'number') {
-            renderAirportCounter(data.subscriberCount);
-          }
-        })
-        .catch(() => {
-          loadDemoCatalog();
-        });
-    }
+      })
+      .catch(() => {
+        const grid = document.getElementById('catalogGrid');
+        if (grid) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 text-sm text-rose-400">Erreur de chargement du catalogue. Merci de rafraîchir la page.</div>';
+        }
+      });
 
     async function subscribeNewsletter(e) {
       e.preventDefault();
