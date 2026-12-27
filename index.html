@@ -656,20 +656,75 @@
       setTimeout(() => { btn.textContent = 'Copier'; }, 1800);
     }
 
-    fetch(`${APPS_SCRIPT_URL}?api=catalog`)
-      .then(r => r.json())
-      .then(data => {
-        books = data.books || [];
-        settings = data.settings || {};
-        featuredSide = 'front';
-        applySettings();
-        renderFeatured();
-        renderCatalog();
-        if (typeof data.subscriberCount === 'number') {
-          renderAirportCounter(data.subscriberCount);
+    function loadDemoCatalog() {
+      books = [
+        {
+          id: 'demo-1',
+          num: '01',
+          title: 'L’IA au pouvoir (Aperçu)',
+          subtitle: 'Mode aperçu local — les vrais livres se chargent automatiquement sur GitHub Pages.',
+          category: 'IA & Futurs',
+          color: 'from-sky-900 to-slate-900',
+          amazonUrl: 'https://www.amazon.fr',
+          coverUrl: '',
+          backCoverUrl: '',
+          formats: {
+            broche: { enabled: true, price: '14,90' },
+            relie: { enabled: true, price: '22,90' },
+            kindle: { enabled: true, price: '4,99' }
+          }
+        },
+        {
+          id: 'demo-2',
+          num: '02',
+          title: 'Journal d’un voyageur du futur (Aperçu)',
+          subtitle: 'Exemple de fiche livre en mode prévisualisation.',
+          category: 'Science-Fiction',
+          color: 'from-amber-900 to-slate-900',
+          amazonUrl: 'https://www.amazon.fr',
+          coverUrl: '',
+          backCoverUrl: '',
+          formats: {
+            broche: { enabled: true, price: '12,50' }
+          }
         }
-      })
-      .catch(err => console.error('Erreur chargement catalogue:', err));
+      ];
+      settings = {
+        shopTitle: 'La Librairie de Marc Tapage',
+        shopIntro: 'Votre intermédiaire et gérant des Éditions DDe.',
+        authorTitle: 'À propos de l’auteur — David Delplace',
+        authorBio: 'Basé à Amiens, passionné par la création, la science-fiction et l’intelligence artificielle.',
+        authorTags: 'Amiens • Création & DIY • Science-Fiction • IA'
+      };
+      applySettings();
+      renderFeatured();
+      renderCatalog();
+      renderAirportCounter(100);
+    }
+
+    if (window.location.protocol === 'blob:') {
+      loadDemoCatalog();
+    } else {
+      fetch(`${APPS_SCRIPT_URL}?api=catalog`)
+        .then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(data => {
+          books = data.books || [];
+          settings = data.settings || {};
+          featuredSide = 'front';
+          applySettings();
+          renderFeatured();
+          renderCatalog();
+          if (typeof data.subscriberCount === 'number') {
+            renderAirportCounter(data.subscriberCount);
+          }
+        })
+        .catch(() => {
+          loadDemoCatalog();
+        });
+    }
 
     async function subscribeNewsletter(e) {
       e.preventDefault();
@@ -709,57 +764,6 @@
       }
       btn.disabled = false;
       btn.textContent = 'M’alerter →';
-    }
-
-    function getShareUrl() {
-      const href = window.location.href || '';
-      return href.startsWith('http') ? href : 'https://daviddelplace62-max.github.io/editions-dde/';
-    }
-
-    function openShareModal() {
-      const url = getShareUrl();
-      const text = 'Découvrez Éditions DDe — La Librairie de Marc Tapage !';
-      const encUrl = encodeURIComponent(url);
-      const encText = encodeURIComponent(text);
-
-      document.getElementById('shareUrlInput').value = url;
-      document.getElementById('shareWhatsapp').href = `https://wa.me/?text=${encText}%20${encUrl}`;
-      document.getElementById('shareFacebook').href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
-      document.getElementById('shareX').href = `https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}`;
-      document.getElementById('shareLinkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}`;
-      document.getElementById('shareEmail').href = `mailto:?subject=${encText}&body=${encText}%0A%0A${encUrl}`;
-      document.getElementById('copyShareBtn').textContent = 'Copier';
-      document.getElementById('shareModal').classList.remove('hidden');
-    }
-
-    function closeShareModal() {
-      document.getElementById('shareModal').classList.add('hidden');
-    }
-
-    function copyShareUrl() {
-      const input = document.getElementById('shareUrlInput');
-      const btn = document.getElementById('copyShareBtn');
-      input.select();
-      input.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        btn.textContent = 'Copié !';
-        setTimeout(() => { btn.textContent = 'Copier'; }, 2000);
-      } catch (e) {
-        btn.textContent = 'Erreur';
-      }
-    }
-
-    function nativeShare() {
-      if (navigator.share) {
-        navigator.share({
-          title: 'Éditions DDe — La Librairie de Marc Tapage',
-          text: 'Découvrez le catalogue des Éditions DDe !',
-          url: getShareUrl()
-        }).catch(() => {});
-      } else {
-        copyShareUrl();
-      }
     }
   </script>
 </body>
