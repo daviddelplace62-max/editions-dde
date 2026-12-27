@@ -628,7 +628,7 @@
       btn.disabled = true;
       btn.textContent = 'Envoi...';
       msg.className = 'text-center text-xs font-semibold mt-3 text-slate-300';
-      msg.textContent = 'Inscription en cours...';
+      msg.textContent = 'Envoi de l’email de confirmation en cours...';
       msg.classList.remove('hidden');
 
       try {
@@ -637,8 +637,10 @@
           body: JSON.stringify({ action: 'subscribe_newsletter', email })
         }).then(r => r.json());
         if (res.ok) {
-          msg.className = 'text-center text-xs font-semibold mt-3 text-emerald-400';
-          msg.textContent = res.message || 'Inscription confirmée !';
+          msg.className = res.pending
+            ? 'text-center text-xs font-semibold mt-3 text-amber-300'
+            : 'text-center text-xs font-semibold mt-3 text-emerald-400';
+          msg.textContent = res.message || 'Vérifiez votre boîte mail pour confirmer votre abonnement.';
           input.value = '';
           if (typeof res.subscriberCount === 'number') {
             renderAirportCounter(res.subscriberCount);
