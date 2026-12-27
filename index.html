@@ -8,12 +8,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'], mono: ['JetBrains Mono', 'monospace'] },
           colors: { dde: { bg: '#0B1120', card: '#131C31', border: '#1E293B', neon: '#38BDF8', amber: '#F59E0B' } }
         }
       }
@@ -65,7 +65,6 @@
       transform: rotateY(180deg);
       border-radius: 12px 4px 4px 12px;
     }
-    /* Charnière côté dos (gauche sur 1re, droite sur 4e) */
     .book-face-front::before {
       content: "";
       position: absolute;
@@ -84,7 +83,6 @@
       z-index: 5;
       pointer-events: none;
     }
-    /* Tranche de pages alignée sur le bord opposé au dos */
     .book-pages {
       position: absolute;
       top: 4px;
@@ -149,6 +147,55 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(to bottom, rgba(11,17,32,.20) 0%, rgba(11,17,32,.48) 50%, rgba(11,17,32,.88) 85%, #0B1120 100%);
+    }
+
+    /* Afficheur d'aéroport (Split-Flap) */
+    .airport-board {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: #060912;
+      border: 1px solid #1e293b;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,.85), 0 8px 24px rgba(0,0,0,.45);
+    }
+    .flap-digit {
+      position: relative;
+      width: 34px;
+      height: 46px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #172033 0%, #0f172a 49%, #090d16 51%, #111827 100%);
+      border: 1px solid #334155;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 0 10px rgba(56,189,248,.45);
+      box-shadow: 0 3px 6px rgba(0,0,0,.6);
+      overflow: hidden;
+    }
+    .flap-digit::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: rgba(0,0,0,.8);
+      box-shadow: 0 1px 0 rgba(255,255,255,.08);
+      transform: translateY(-50%);
+    }
+    @keyframes flapTick {
+      0% { transform: rotateX(0deg); }
+      50% { transform: rotateX(-75deg); opacity: .7; }
+      100% { transform: rotateX(0deg); opacity: 1; }
+    }
+    .flap-digit.tick {
+      animation: flapTick 0.28s ease-out;
     }
   </style>
 </head>
@@ -254,6 +301,37 @@
         </a>
       </div>
     </section>
+
+    <!-- Encart Newsletter / Alerte Nouveautés + Afficheur Aéroport -->
+    <section id="newsletter" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      <div class="rounded-2xl glass border border-sky-500/30 p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6">
+        <div class="text-center lg:text-left space-y-3">
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">Alertes Nouveautés</span>
+            <div class="flex items-center gap-2.5">
+              <div id="airportCounter" class="airport-board" aria-label="Nombre d'abonnés à la newsletter">
+                <span class="flap-digit">0</span>
+                <span class="flap-digit">1</span>
+                <span class="flap-digit">0</span>
+                <span class="flap-digit">0</span>
+              </div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">lecteurs abonnés</span>
+            </div>
+          </div>
+          <h4 class="font-serif text-xl sm:text-2xl font-bold text-white">Restez informé dès qu’un nouveau titre est disponible</h4>
+          <p class="text-xs text-slate-300">Un email uniquement à chaque nouvelle sortie (couverture, prix public, accès pro). Désinscription en 1 clic — conforme <a href="mentions-legales.html" class="text-sky-400 hover:underline">RGPD</a>.</p>
+        </div>
+        <form onsubmit="subscribeNewsletter(event)" class="w-full lg:w-auto flex flex-col sm:flex-row gap-2 shrink-0">
+          <input id="newsletterEmail" type="email" required placeholder="votre@email.fr"
+                 class="w-full sm:w-64 px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+          <button id="newsletterBtn" type="submit"
+                  class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition whitespace-nowrap">
+            M’alerter →
+          </button>
+        </form>
+      </div>
+      <p id="newsletterMsg" class="hidden text-center text-xs font-semibold mt-3"></p>
+    </section>
   </main>
 
   <footer class="relative z-10 border-t border-slate-800/80 py-8 text-center text-xs text-slate-400">
@@ -297,6 +375,27 @@
     let lbScale = 1, lbX = 0, lbY = 0, isPanning = false, panStartX = 0, panStartY = 0;
 
     document.getElementById('yearNow').textContent = new Date().getFullYear();
+
+    function renderAirportCounter(num) {
+      const board = document.getElementById('airportCounter');
+      if (!board) return;
+      const val = Math.max(100, parseInt(num, 10) || 100);
+      const str = String(val).padStart(4, '0');
+      const existing = board.querySelectorAll('.flap-digit');
+      if (existing.length !== str.length) {
+        board.innerHTML = str.split('').map(d => `<span class="flap-digit tick">${d}</span>`).join('');
+        return;
+      }
+      str.split('').forEach((d, idx) => {
+        const el = existing[idx];
+        if (el.textContent !== d) {
+          el.classList.remove('tick');
+          void el.offsetWidth;
+          el.textContent = d;
+          el.classList.add('tick');
+        }
+      });
+    }
 
     function formatDriveUrl(url) {
       if (!url) return '';
@@ -512,8 +611,49 @@
         applySettings();
         renderFeatured();
         renderCatalog();
+        if (typeof data.subscriberCount === 'number') {
+          renderAirportCounter(data.subscriberCount);
+        }
       })
       .catch(err => console.error('Erreur chargement catalogue:', err));
+
+    async function subscribeNewsletter(e) {
+      e.preventDefault();
+      const input = document.getElementById('newsletterEmail');
+      const btn = document.getElementById('newsletterBtn');
+      const msg = document.getElementById('newsletterMsg');
+      const email = input.value.trim();
+      if (!email) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Envoi...';
+      msg.className = 'text-center text-xs font-semibold mt-3 text-slate-300';
+      msg.textContent = 'Inscription en cours...';
+      msg.classList.remove('hidden');
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'subscribe_newsletter', email })
+        }).then(r => r.json());
+        if (res.ok) {
+          msg.className = 'text-center text-xs font-semibold mt-3 text-emerald-400';
+          msg.textContent = res.message || 'Inscription confirmée !';
+          input.value = '';
+          if (typeof res.subscriberCount === 'number') {
+            renderAirportCounter(res.subscriberCount);
+          }
+        } else {
+          msg.className = 'text-center text-xs font-semibold mt-3 text-rose-400';
+          msg.textContent = res.error || 'Erreur lors de l’inscription.';
+        }
+      } catch (err) {
+        msg.className = 'text-center text-xs font-semibold mt-3 text-rose-400';
+        msg.textContent = 'Erreur réseau. Merci de réessayer.';
+      }
+      btn.disabled = false;
+      btn.textContent = 'M’alerter →';
+    }
   </script>
 </body>
 </html>
