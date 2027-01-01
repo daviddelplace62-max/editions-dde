@@ -8,12 +8,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'], mono: ['JetBrains Mono', 'monospace'] },
+          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
           colors: { dde: { bg: '#0B1120', card: '#131C31', border: '#1E293B', neon: '#38BDF8', amber: '#F59E0B' } }
         }
       }
@@ -25,178 +25,23 @@
     .glass { background: rgba(19,28,49,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
     .book-shadow { box-shadow: 0 18px 38px -12px rgba(0,0,0,.75); }
 
-    /* Objet livre 3D cohérent 1re / 4e */
-    .book-scene {
-      perspective: 1500px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 12px 18px 22px;
-    }
-    .book-pivot {
-      position: relative;
-      width: 224px;
-      aspect-ratio: 3 / 4;
-      transform-style: preserve-3d;
-      transform: rotateY(-12deg) rotateX(2deg);
-      transition: transform .65s cubic-bezier(.22,1,.36,1);
-    }
-    .book-pivot:hover {
-      transform: rotateY(-6deg) rotateX(1deg) translateY(-3px);
-    }
-    .book-pivot.is-back {
-      transform: rotateY(192deg) rotateX(2deg);
-    }
-    .book-pivot.is-back:hover {
-      transform: rotateY(186deg) rotateX(1deg) translateY(-3px);
-    }
-    .book-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 4px 12px 12px 4px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,.16);
-      background: #0f172a;
-      box-shadow: 0 22px 40px -10px rgba(0,0,0,.75);
-    }
-    .book-face-back {
-      transform: rotateY(180deg);
-      border-radius: 12px 4px 4px 12px;
-    }
-    .book-face-front::before {
-      content: "";
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 14px;
-      background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(255,255,255,.14) 45%, rgba(0,0,0,.18));
-      z-index: 5;
-      pointer-events: none;
-    }
-    .book-face-back::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 0 auto;
-      width: 14px;
-      background: linear-gradient(270deg, rgba(0,0,0,.55), rgba(255,255,255,.14) 45%, rgba(0,0,0,.18));
-      z-index: 5;
-      pointer-events: none;
-    }
-    .book-pages {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      width: 14px;
-      background: repeating-linear-gradient(
-        to bottom,
-        #f8fafc 0px,
-        #e2e8f0 2px,
-        #cbd5e1 3px
-      );
-      pointer-events: none;
-    }
-    .book-pivot:not(.is-back) .book-pages {
-      right: -13px;
-      transform: rotateY(90deg);
-      transform-origin: left center;
-      border-radius: 0 3px 3px 0;
-      box-shadow: inset -2px 0 5px rgba(15,23,42,.35);
-    }
-    .book-pivot.is-back .book-pages {
-      left: -13px;
-      transform: rotateY(-90deg);
-      transform-origin: right center;
-      border-radius: 3px 0 0 3px;
-      box-shadow: inset 2px 0 5px rgba(15,23,42,.35);
-    }
-    .book-shadow-ground {
-      width: 200px;
-      height: 18px;
-      margin-top: 12px;
-      border-radius: 999px;
-      background: radial-gradient(ellipse at center, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 72%);
-      filter: blur(6px);
-      pointer-events: none;
-    }
+    .book-scene { perspective: 1500px; display: flex; flex-direction: column; align-items: center; padding: 12px 18px 22px; }
+    .book-pivot { position: relative; width: 224px; aspect-ratio: 3 / 4; transform-style: preserve-3d; transform: rotateY(-12deg) rotateX(2deg); transition: transform .65s cubic-bezier(.22,1,.36,1); }
+    .book-pivot:hover { transform: rotateY(-6deg) rotateX(1deg) translateY(-3px); }
+    .book-pivot.is-back { transform: rotateY(192deg) rotateX(2deg); }
+    .book-pivot.is-back:hover { transform: rotateY(186deg) rotateX(1deg) translateY(-3px); }
+    .book-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 4px 12px 12px 4px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); background: #0f172a; box-shadow: 0 22px 40px -10px rgba(0,0,0,.75); }
+    .book-face-back { transform: rotateY(180deg); border-radius: 12px 4px 4px 12px; }
+    .book-face-front::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 14px; background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(255,255,255,.14) 45%, rgba(0,0,0,.18)); z-index: 5; pointer-events: none; }
+    .book-face-back::before { content: ""; position: absolute; inset: 0 0 0 auto; width: 14px; background: linear-gradient(270deg, rgba(0,0,0,.55), rgba(255,255,255,.14) 45%, rgba(0,0,0,.18)); z-index: 5; pointer-events: none; }
+    .book-pages { position: absolute; top: 4px; bottom: 4px; width: 14px; background: repeating-linear-gradient(to bottom, #f8fafc 0px, #e2e8f0 2px, #cbd5e1 3px); pointer-events: none; }
+    .book-pivot:not(.is-back) .book-pages { right: -13px; transform: rotateY(90deg); transform-origin: left center; border-radius: 0 3px 3px 0; box-shadow: inset -2px 0 5px rgba(15,23,42,.35); }
+    .book-pivot.is-back .book-pages { left: -13px; transform: rotateY(-90deg); transform-origin: right center; border-radius: 3px 0 0 3px; box-shadow: inset 2px 0 5px rgba(15,23,42,.35); }
+    .book-shadow-ground { width: 200px; height: 18px; margin-top: 12px; border-radius: 999px; background: radial-gradient(ellipse at center, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 72%); filter: blur(6px); pointer-events: none; }
 
-    /* Fond 9:16 continu */
-    .continuous-bg-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-color: #0B1120;
-      overflow: hidden;
-    }
-    .continuous-bg-img {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      height: auto;
-      min-height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      opacity: 0.58;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
-    }
-    .continuous-bg-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom, rgba(11,17,32,.20) 0%, rgba(11,17,32,.48) 50%, rgba(11,17,32,.88) 85%, #0B1120 100%);
-    }
-
-    /* Afficheur d'aéroport (Split-Flap) */
-    .airport-board {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: 14px;
-      background: #060912;
-      border: 1px solid #1e293b;
-      box-shadow: inset 0 2px 10px rgba(0,0,0,.85), 0 8px 24px rgba(0,0,0,.45);
-    }
-    .flap-digit {
-      position: relative;
-      width: 34px;
-      height: 46px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, #172033 0%, #0f172a 49%, #090d16 51%, #111827 100%);
-      border: 1px solid #334155;
-      color: #f8fafc;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 26px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-shadow: 0 0 10px rgba(56,189,248,.45);
-      box-shadow: 0 3px 6px rgba(0,0,0,.6);
-      overflow: hidden;
-    }
-    .flap-digit::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 2px;
-      background: rgba(0,0,0,.8);
-      box-shadow: 0 1px 0 rgba(255,255,255,.08);
-      transform: translateY(-50%);
-    }
-    @keyframes flapTick {
-      0% { transform: rotateX(0deg); }
-      50% { transform: rotateX(-75deg); opacity: .7; }
-      100% { transform: rotateX(0deg); opacity: 1; }
-    }
-    .flap-digit.tick {
-      animation: flapTick 0.28s ease-out;
-    }
+    .continuous-bg-wrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-color: #0B1120; overflow: hidden; }
+    .continuous-bg-img { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100%; height: auto; min-height: 100%; object-fit: cover; object-position: top center; opacity: 0.58; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%); }
+    .continuous-bg-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11,17,32,.20) 0%, rgba(11,17,32,.48) 50%, rgba(11,17,32,.88) 85%, #0B1120 100%); }
   </style>
 </head>
 <body class="bg-dde-bg text-slate-100 antialiased selection:bg-dde-neon/30 selection:text-white">
@@ -210,26 +55,16 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div id="headerLogoWrap" class="w-16 h-16 rounded-2xl bg-slate-950/90 border border-sky-500/30 flex items-center justify-center overflow-hidden shadow-lg shadow-sky-500/20">
-          <span class="font-serif font-bold text-sky-400 text-2xl neon-text">D</span>
+          <span class="font-serif font-bold text-sky-400 text-2xl">D</span>
         </div>
-        <div class="hidden sm:block">
-          <span class="font-serif font-bold text-white text-lg leading-none block">Éditions DDe</span>
-          <span class="text-[11px] text-amber-400 font-medium">La Librairie de Marc Tapage</span>
+        <div>
+          <span class="font-serif font-bold text-lg text-white leading-none block">Éditions DDe</span>
+          <span class="text-[11px] text-sky-400 font-medium tracking-wider uppercase">« ça va déplumer »</span>
         </div>
       </div>
-      <nav class="flex items-center gap-2 sm:gap-4 text-sm font-medium text-slate-300">
-        <a href="#collections" class="hidden sm:inline hover:text-sky-400 transition">Catalogue</a>
-        <a href="#apropos" class="hidden sm:inline hover:text-sky-400 transition">À propos</a>
-        <a href="devis-pro.html" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 hover:bg-amber-500/30 text-xs sm:text-sm font-semibold transition whitespace-nowrap">
-          🏢 Espace Pro — Devis
-        </a>
-        <button onclick="openShareModal()" type="button" aria-label="Partager le site"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 hover:bg-sky-500/30 text-xs sm:text-sm font-semibold transition whitespace-nowrap cursor-pointer">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-          </svg>
-          <span class="hidden sm:inline">Partager</span>
-        </button>
+      <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#collections" class="hover:text-sky-400 transition">Catalogue</a>
+        <a href="#apropos" class="hover:text-sky-400 transition">À propos</a>
       </nav>
     </div>
   </header>
@@ -294,57 +129,10 @@
         </div>
       </div>
     </section>
-
-    <!-- Encart discret Espace Pro / Revendeurs -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-      <div class="rounded-2xl glass border border-amber-500/30 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="text-center sm:text-left">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Librairies • Boutiques • Revendeurs</span>
-          <h4 class="font-serif text-lg sm:text-xl font-bold text-white mt-0.5">Vous êtes un professionnel et souhaitez distribuer nos ouvrages ?</h4>
-          <p class="text-xs text-slate-300 mt-1">Estimez vos marges (Loi Lang) et générez instantanément votre devis PDF avec SIRET vérifié.</p>
-        </div>
-        <a href="devis-pro.html" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shrink-0 shadow-lg">
-          🏢 Accéder à l'Espace Pro →
-        </a>
-      </div>
-    </section>
-
-    <!-- Encart Newsletter / Alerte Nouveautés + Afficheur Aéroport -->
-    <section id="newsletter" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-      <div class="rounded-2xl glass border border-sky-500/30 p-6 sm:p-8 flex flex-col lg:flex-row items-center justify-between gap-6">
-        <div class="text-center lg:text-left space-y-3">
-          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">Alertes Nouveautés</span>
-            <div class="flex items-center gap-2.5">
-              <div id="airportCounter" class="airport-board" aria-label="Nombre d'abonnés à la newsletter">
-                <span class="flap-digit">0</span>
-                <span class="flap-digit">1</span>
-                <span class="flap-digit">0</span>
-                <span class="flap-digit">0</span>
-              </div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">lecteurs abonnés</span>
-            </div>
-          </div>
-          <h4 class="font-serif text-xl sm:text-2xl font-bold text-white">Restez informé dès qu’un nouveau titre est disponible</h4>
-          <p class="text-xs text-slate-300">Un email uniquement à chaque nouvelle sortie (couverture, prix public, accès pro). Désinscription en 1 clic — conforme <a href="mentions-legales.html" class="text-sky-400 hover:underline">RGPD</a>.</p>
-        </div>
-        <form onsubmit="subscribeNewsletter(event)" class="w-full lg:w-auto flex flex-col sm:flex-row gap-2 shrink-0">
-          <input id="newsletterEmail" type="email" required placeholder="votre@email.fr"
-                 class="w-full sm:w-64 px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
-          <button id="newsletterBtn" type="submit"
-                  class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition whitespace-nowrap">
-            M’alerter →
-          </button>
-        </form>
-      </div>
-      <p id="newsletterMsg" class="hidden text-center text-xs font-semibold mt-3"></p>
-    </section>
   </main>
 
   <footer class="relative z-10 border-t border-slate-800/80 py-8 text-center text-xs text-slate-400">
     © <span id="yearNow"></span> Éditions DDe — « ça va déplumer » • La Librairie de Marc Tapage
-    <span class="mx-2">•</span>
-    <a href="mentions-legales.html" class="text-sky-400 hover:underline">Mentions légales & RGPD</a>
   </footer>
 
   <div id="bookModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
@@ -372,49 +160,9 @@
     </div>
   </div>
 
-  <!-- Modale de partage multi-réseaux -->
-  <div id="shareModal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="if(event.target===this) closeShareModal()">
-    <div class="relative w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 p-6 shadow-2xl space-y-5">
-      <button onclick="closeShareModal()" type="button" aria-label="Fermer"
-              class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
-      <div>
-        <h3 class="font-serif text-xl font-bold text-white">Partager Éditions DDe</h3>
-        <p class="text-xs text-slate-400 mt-1">Faites découvrir La Librairie de Marc Tapage autour de vous.</p>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <a id="shareWhatsapp" href="#" target="_blank" rel="noopener"
-           class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-xs font-bold transition">
-          WhatsApp
-        </a>
-        <a id="shareFacebook" href="#" target="_blank" rel="noopener"
-           class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-300 hover:bg-blue-500/25 text-xs font-bold transition">
-          Facebook
-        </a>
-        <a id="shareX" href="#" target="_blank" rel="noopener"
-           class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 hover:bg-slate-700 text-xs font-bold transition">
-          X (Twitter)
-        </a>
-        <a id="shareLinkedin" href="#" target="_blank" rel="noopener"
-           class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-300 hover:bg-sky-500/25 text-xs font-bold transition">
-          LinkedIn
-        </a>
-        <a id="shareEmail" href="#"
-           class="col-span-2 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 text-xs font-bold transition">
-          ✉️ Partager par email
-        </a>
-      </div>
-      <div class="flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-xl p-1.5 pl-3">
-        <input id="shareUrlInput" type="text" readonly class="flex-1 bg-transparent text-xs text-slate-300 focus:outline-none truncate" />
-        <button id="copyShareBtn" onclick="copyShareUrl()" type="button"
-                class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition shrink-0 cursor-pointer">
-          Copier
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_s1lKzCNRU7QRT-QnbtchqFWD0KaTkHZ2QT5F6uynQS9fDQ6R-OSxvuwziX_K4HPu1g/exec';
+    const FORMAT_LABELS = { broche: 'Broché', relie: 'Relié', kindle: 'Kindle' };
     let books = [];
     let settings = {};
     let activeCategory = 'Tous';
@@ -425,99 +173,91 @@
 
     function formatDriveUrl(url) {
       if (!url) return '';
-      const match = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w600`;
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1600`;
       return url;
     }
 
-    function applySettings() {
-      const logoUrl = formatDriveUrl(settings.logoUrl);
-      if (logoUrl) {
-        document.getElementById('headerLogoWrap').innerHTML = `<img src="${logoUrl}" alt="Logo Éditions DDe" referrerpolicy="no-referrer" class="w-full h-full object-contain logo-neon" />`;
-      }
-      const heroUrl = formatDriveUrl(settings.heroUrl);
-      const bgImg = document.getElementById('continuousBgImg');
-      if (heroUrl && bgImg) {
-        bgImg.src = heroUrl;
-        bgImg.classList.remove('hidden');
-      }
-      if (settings.shopTitle) document.getElementById('aboutShopTitle').textContent = settings.shopTitle;
-      if (settings.shopIntro) document.getElementById('aboutShopIntro').textContent = settings.shopIntro;
-      if (settings.authorTitle) document.getElementById('aboutAuthorTitle').textContent = settings.authorTitle;
-      if (settings.authorBio) document.getElementById('aboutAuthorBio').textContent = settings.authorBio;
-      const tagsEl = document.getElementById('aboutAuthorTags');
-      if (tagsEl && settings.authorTags) {
-        tagsEl.innerHTML = String(settings.authorTags).split('•').map(t => t.trim()).filter(Boolean)
-          .map(t => `<span class="px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-xs text-slate-300 font-medium">${t}</span>`).join('');
-      }
-    }
-
-    function renderAirportCounter(count) {
-      const board = document.getElementById('airportCounter');
-      if (!board) return;
-      const str = String(Math.max(100, parseInt(count || 100, 10))).padStart(4, '0');
-      board.innerHTML = str.split('').map(d => `<span class="flap-digit tick">${d}</span>`).join('');
-    }
-
-    function isFormatEnabled(fmtObj) {
-      if (!fmtObj) return false;
-      return fmtObj.enabled === true || String(fmtObj.enabled).toUpperCase() === 'TRUE';
+    function formatPriceFR(raw) {
+      if (raw === null || raw === undefined) return '';
+      const str = String(raw).trim();
+      if (!str || /GMT|UTC|invalid date|\b(mon|tue|wed|thu|fri|sat|sun)\b/i.test(str)) return '';
+      const cleaned = str.replace(/\s*€\s*$/i, '').replace(',', '.').replace(/[^\d.]/g, '');
+      const num = parseFloat(cleaned);
+      if (Number.isNaN(num) || num <= 0) return '';
+      return `${num.toFixed(2).replace('.', ',')}€`;
     }
 
     function getActiveFormats(b) {
       const f = b.formats || {};
-      const list = [];
-      if (isFormatEnabled(f.broche)) list.push({ key: 'broche', label: 'Broché', price: f.broche.price });
-      if (isFormatEnabled(f.relie)) list.push({ key: 'relie', label: 'Relié', price: f.relie.price });
-      if (isFormatEnabled(f.kindle)) list.push({ key: 'kindle', label: 'Kindle', price: f.kindle.price });
-      return list;
-    }
-
-    function renderFormatsListHtml(b) {
-      const formats = getActiveFormats(b);
-      if (!formats.length) return '';
-      return `<div class="space-y-1.5">${formats.map(f => `
-        <div class="flex items-center justify-between text-xs bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-1.5">
-          <span class="text-slate-300 font-medium">${f.label}</span>
-          <span class="text-amber-400 font-bold">${f.price ? f.price + ' €' : 'Voir Amazon'}</span>
-        </div>`).join('')}</div>`;
+      return ['broche', 'relie', 'kindle']
+        .filter(k => f[k] && f[k].enabled)
+        .map(k => ({ key: k, label: FORMAT_LABELS[k], price: formatPriceFR(f[k].price || '') }));
     }
 
     function getCatalogPriceLabel(b) {
-      const formats = getActiveFormats(b);
-      const first = formats.find(f => f.price);
-      return first ? `${first.price} €` : 'Voir prix';
+      const active = getActiveFormats(b).filter(f => f.price);
+      if (!active.length) return '';
+      if (active.length === 1) return active[0].price;
+      const sorted = [...active].sort((a, c) => parseFloat(a.price.replace(',', '.')) - parseFloat(c.price.replace(',', '.')));
+      return `Dès ${sorted[0].price}`;
+    }
+
+    function renderFormatsListHtml(b) {
+      const active = getActiveFormats(b);
+      if (!active.length) return '';
+      return `<div class="space-y-1.5">${active.map(f => `
+        <div class="flex items-center justify-between text-xs bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-1.5">
+          <span class="font-semibold text-slate-200">${f.label}</span>
+          <span class="font-bold text-amber-400">${f.price || '—'}</span>
+        </div>`).join('')}</div>`;
     }
 
     function getFeaturedBook() {
-      if (!books.length) return null;
-      const num = String(settings.featuredNum || '').trim();
-      return (num && books.find(b => String(b.num).trim() === num)) || books[0];
+      const featuredNum = String(settings.featuredNum || '').trim();
+      return (featuredNum && books.find(x => x.num === featuredNum)) || books.find(x => x.num === '1_002') || books[0];
+    }
+
+    function applySettings() {
+      if (settings.logoUrl) {
+        document.getElementById('headerLogoWrap').innerHTML =
+          `<img src="${formatDriveUrl(settings.logoUrl)}" alt="Logo DDe" referrerpolicy="no-referrer" class="w-full h-full object-contain logo-neon" />`;
+      }
+      if (settings.heroUrl) {
+        const bg = document.getElementById('continuousBgImg');
+        bg.src = formatDriveUrl(settings.heroUrl);
+        bg.classList.remove('hidden');
+      }
+      document.getElementById('aboutShopTitle').textContent = settings.shopTitle || 'La Librairie de Marc Tapage';
+      document.getElementById('aboutShopIntro').textContent = settings.shopIntro || '';
+      document.getElementById('aboutAuthorTitle').textContent = settings.authorTitle || 'À propos de l’auteur — David Delplace';
+      document.getElementById('aboutAuthorBio').textContent = settings.authorBio || '';
+      const tags = String(settings.authorTags || '').split('•').map(t => t.trim()).filter(Boolean);
+      document.getElementById('aboutAuthorTags').innerHTML = tags.map(t =>
+        `<span class="px-2.5 py-1 rounded-full bg-slate-900/80 border border-slate-700 text-[11px] font-medium text-sky-300">${t}</span>`
+      ).join('');
     }
 
     function renderFeatured() {
-      const wrap = document.getElementById('featuredBookCard');
-      if (!wrap) return;
       const b = getFeaturedBook();
-      if (!b) {
-        wrap.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Chargement du coup de cœur...</div>`;
-        return;
-      }
-      const front = formatDriveUrl(b.coverUrl);
-      const back = formatDriveUrl(b.backCoverUrl);
-      const hasBack = Boolean(back);
-      const safeTitle = String(b.title || '').replace(/'/g, "\\'");
-      const frontHtml = front
-        ? `<img src="${front}" alt="${b.title}" referrerpolicy="no-referrer" onclick="openLightbox('${front}', '${safeTitle}')" class="w-full h-full object-cover cursor-zoom-in" />`
-        : `<div class="w-full h-full flex items-center justify-center p-4 text-center font-serif text-lg text-white">${b.title}</div>`;
-      const backHtml = hasBack
-        ? `<img src="${back}" alt="${b.title} — 4e" referrerpolicy="no-referrer" onclick="openLightbox('${back}', '${safeTitle} (4e)')" class="w-full h-full object-cover cursor-zoom-in" />`
-        : frontHtml;
+      if (!b) return;
+      const frontSrc = formatDriveUrl(b.coverUrl);
+      const backSrc = formatDriveUrl(b.backCoverUrl);
+      const hasBack = Boolean(backSrc);
+      const safeTitle = b.title.replace(/'/g, "\\'");
 
-      wrap.innerHTML = `
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">★ Sélection à la une</span>
-          <span class="text-[11px] text-sky-400 font-semibold">${b.category || ''}</span>
+      const frontHtml = frontSrc
+        ? `<img src="${frontSrc}" alt="${b.title}" referrerpolicy="no-referrer" onclick="openLightbox('${frontSrc}', '${safeTitle} — 1re de couverture')" class="w-full h-full object-cover cursor-zoom-in" />`
+        : `<div class="w-full h-full bg-gradient-to-br ${b.color || 'from-sky-700 to-slate-900'} p-6 flex flex-col justify-between text-center"><span class="text-[10px] tracking-[0.2em] text-amber-300 uppercase font-semibold">${b.category}</span><h3 class="font-serif text-2xl font-bold text-white leading-tight">${b.title}</h3><span class="text-[11px] font-bold text-sky-300">Éditions DDe</span></div>`;
+
+      const backHtml = backSrc
+        ? `<img src="${backSrc}" alt="${b.title} — 4e de couverture" referrerpolicy="no-referrer" onclick="openLightbox('${backSrc}', '${safeTitle} — 4e de couverture')" class="w-full h-full object-cover cursor-zoom-in" />`
+        : `<div class="w-full h-full bg-slate-900 p-6 flex items-center justify-center text-center text-xs text-slate-400">4e de couverture non renseignée</div>`;
+
+      document.getElementById('featuredBookCard').innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">★ Sélection du libraire</span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">Disponible</span>
         </div>
         <div class="book-scene">
           <div id="featuredBookPivot" class="book-pivot ${featuredSide === 'back' && hasBack ? 'is-back' : ''}">
@@ -632,30 +372,6 @@
     function movePan(e) { if (!isPanning) return; lbX = e.clientX - panStartX; lbY = e.clientY - panStartY; applyLightboxTransform(); }
     function endPan() { isPanning = false; }
 
-    function openShareModal() {
-      const url = window.location.href;
-      const text = 'Découvrez Éditions DDe — La Librairie de Marc Tapage !';
-      document.getElementById('shareUrlInput').value = url;
-      document.getElementById('shareWhatsapp').href = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
-      document.getElementById('shareFacebook').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
-      document.getElementById('shareX').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
-      document.getElementById('shareLinkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-      document.getElementById('shareEmail').href = `mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(text + '\n\n' + url)}`;
-      document.getElementById('shareModal').classList.remove('hidden');
-    }
-    function closeShareModal() {
-      document.getElementById('shareModal').classList.add('hidden');
-    }
-    function copyShareUrl() {
-      const input = document.getElementById('shareUrlInput');
-      input.select();
-      input.setSelectionRange(0, 99999);
-      try { document.execCommand('copy'); } catch (e) {}
-      const btn = document.getElementById('copyShareBtn');
-      btn.textContent = 'Copié ✓';
-      setTimeout(() => { btn.textContent = 'Copier'; }, 1800);
-    }
-
     fetch(`${APPS_SCRIPT_URL}?api=catalog`)
       .then(r => r.json())
       .then(data => {
@@ -665,56 +381,8 @@
         applySettings();
         renderFeatured();
         renderCatalog();
-        if (typeof data.subscriberCount === 'number') {
-          renderAirportCounter(data.subscriberCount);
-        }
       })
-      .catch(() => {
-        const grid = document.getElementById('catalogGrid');
-        if (grid) {
-          grid.innerHTML = '<div class="col-span-full text-center py-12 text-sm text-rose-400">Erreur de chargement du catalogue. Merci de rafraîchir la page.</div>';
-        }
-      });
-
-    async function subscribeNewsletter(e) {
-      e.preventDefault();
-      const input = document.getElementById('newsletterEmail');
-      const btn = document.getElementById('newsletterBtn');
-      const msg = document.getElementById('newsletterMsg');
-      const email = input.value.trim();
-      if (!email) return;
-
-      btn.disabled = true;
-      btn.textContent = 'Envoi...';
-      msg.className = 'text-center text-xs font-semibold mt-3 text-slate-300';
-      msg.textContent = 'Envoi de l’email de confirmation en cours...';
-      msg.classList.remove('hidden');
-
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'subscribe_newsletter', email })
-        }).then(r => r.json());
-        if (res.ok) {
-          msg.className = res.pending
-            ? 'text-center text-xs font-semibold mt-3 text-amber-300'
-            : 'text-center text-xs font-semibold mt-3 text-emerald-400';
-          msg.textContent = res.message || 'Vérifiez votre boîte mail pour confirmer votre abonnement.';
-          input.value = '';
-          if (typeof res.subscriberCount === 'number') {
-            renderAirportCounter(res.subscriberCount);
-          }
-        } else {
-          msg.className = 'text-center text-xs font-semibold mt-3 text-rose-400';
-          msg.textContent = res.error || 'Erreur lors de l’inscription.';
-        }
-      } catch (err) {
-        msg.className = 'text-center text-xs font-semibold mt-3 text-rose-400';
-        msg.textContent = 'Erreur réseau. Merci de réessayer.';
-      }
-      btn.disabled = false;
-      btn.textContent = 'M’alerter →';
-    }
+      .catch(err => console.error('Erreur chargement catalogue:', err));
   </script>
 </body>
 </html>
